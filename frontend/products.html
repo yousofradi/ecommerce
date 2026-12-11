@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap"></noscript>
-  <style>html{scrollbar-gutter:stable}:root{--primary:#916c4f;--bg-body:#f7f9fc;--text-main:#1e293b;--text-muted:#64748b;--font-main:'Cairo',system-ui,-apple-system,sans-serif}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font-main);background:var(--bg-body);color:var(--text-main);line-height:1.6;min-height:100vh}.container{max-width:1280px;margin:0 auto;padding:0 20px}.hidden{display:none!important}.store-header{background:#fff;border-bottom:1px solid #eee;padding:10px 0;position:sticky;top:0;z-index:200;box-shadow:0 1px 4px rgba(0,0,0,.06)}.store-header .container{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}.store-logo-img{height:46px;width:46px;display:block}.header-icons{display:flex;align-items:center;gap:12px}.header-icon{background:none;border:none;cursor:pointer;padding:6px;display:inline-flex;align-items:center;justify-content:center}.header-icon svg,.header-icons svg{width:22px;height:22px}.products-grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:16px}.skeleton{background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200% 100%;border-radius:8px;display:block}.skeleton-text{height:14px;margin-bottom:8px;border-radius:4px}.mobile-bottom-nav{display:none}.skip-link{position:absolute;top:-40px;right:16px;background:var(--primary);color:#fff;padding:8px 16px;border-radius:8px;z-index:1000;text-decoration:none;font-weight:700}.skip-link:focus{top:12px}.sticky-cat-bar-wrapper{min-height:94px;border-top:1px solid #f1f5f9;background:#fff}.sticky-cat-bar{min-height:93px;padding:8px 0 12px}@media(max-width:768px){.products-grid{grid-template-columns:repeat(2,1fr);gap:8px}.mobile-bottom-nav{display:block;position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:200}}</style>
+  <style>html{scrollbar-gutter:stable}:root{--primary:#916c4f;--bg-body:#f7f9fc;--text-main:#1e293b;--text-muted:#64748b;--font-main:'Cairo',system-ui,-apple-system,sans-serif}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font-main);background:var(--bg-body);color:var(--text-main);line-height:1.6;min-height:100vh}.container{max-width:1280px;margin:0 auto;padding:0 20px}.hidden{display:none!important}.store-header{background:#fff;border-bottom:1px solid #eee;padding:10px 0;position:sticky;top:0;z-index:200;box-shadow:0 1px 4px rgba(0,0,0,.06)}.store-header .container{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}.store-logo-img{height:46px;width:46px;display:block}.header-icons{display:flex;align-items:center;gap:12px}.header-icon{background:none;border:none;cursor:pointer;padding:6px;display:inline-flex;align-items:center;justify-content:center}.header-icon svg,.header-icons svg{width:22px;height:22px}.products-grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:16px}.skeleton{background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200% 100%;border-radius:8px;display:block}.skeleton-text{height:14px;margin-bottom:8px;border-radius:4px}.mobile-bottom-nav{display:none}.skip-link{position:absolute;top:-40px;right:16px;background:var(--primary);color:#fff;padding:8px 16px;border-radius:8px;z-index:1000;text-decoration:none;font-weight:700}.skip-link:focus{top:12px}.sticky-cat-bar-wrapper{min-height:94px;border-top:1px solid #f1f5f9;background:#fff}.sticky-cat-bar{min-height:93px;padding:8px 0 12px}@media(max-width:768px){.products-grid{grid-template-columns:repeat(2,1fr);gap:8px}.mobile-bottom-nav{display:block;position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:200}}.mobile-bottom-nav .nav-items{display:flex;justify-content:space-around;align-items:center;padding:6px 0}.mobile-bottom-nav .nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-decoration:none;color:inherit}.mobile-bottom-nav svg{width:22px;height:22px;flex-shrink:0}svg{max-width:100%}</style>
   <link rel="preload" href="css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/store.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
@@ -32,12 +32,12 @@
   <a href="#main-content" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
   <header class="store-header">
     <div class="container">
-      <a href="/" class="header-icon back-btn" aria-label="العودة" onclick="if(history.length > 1) { history.back(); return false; }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: var(--text-muted);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg></a>
+      <a href="/" class="header-icon back-btn" aria-label="العودة" onclick="if(history.length > 1) { history.back(); return false; }"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: var(--text-muted);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg></a>
       <a href="/" class="store-logo-link"><img src="/assets/logo.webp" alt="SunduraShop Logo" class="store-logo-img" width="46" height="46" onerror="this.onerror=null;this.src='/assets/logo.webp';"></a>
       
       <div class="header-icons">
         <button class="header-icon search-icon-btn" aria-label="بحث" onclick="api.openSearch()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
         <a href="#" onclick="Cart.openCart(); return false;" class="nav-item" id="header-cart-link" aria-label="سلة التسوق">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
@@ -118,24 +118,24 @@
   <nav class="mobile-bottom-nav">
     <div class="nav-items">
       <a href="/" class="nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>الرئيسية</span>
       </a>
       <a href="products" class="nav-item active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         <span>متجر</span>
       </a>
       <a href="#" class="nav-item" id="mobile-cart-link" onclick="Cart.openCart(); return false;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span>السلة</span>
         <span class="mobile-nav-badge" id="mobile-cart-count" style="display:none">0</span>
       </a>
       <a href="#" target="_blank" rel="noopener noreferrer" class="nav-item" id="nav-wa-link" aria-label="Chat on WhatsApp">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
         <span>واتساب</span>
       </a>
       <a href="https://t.me/sundura_shop" target="_blank" rel="noopener noreferrer" class="nav-item" id="nav-tg-link" aria-label="Visit our Telegram">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
         <span>تليجرام</span>
       </a>
     </div>
