@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /payment
+Disallow: /order-success
+
+Sitemap: https://sundura.pages.dev/sitemap.xml
