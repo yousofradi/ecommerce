@@ -70,5 +70,8 @@ const orderSchema = new mongoose.Schema({
 
 orderSchema.index({ 'customer.phone': 1 });
 orderSchema.index({ createdAt: -1 });
+orderSchema.index({ archived: 1, createdAt: -1 });
+orderSchema.index({ archived: 1, status: 1, createdAt: -1 });
+orderSchema.index({ archived: 1, paid: 1, paidAmount: 1, status: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Order', orderSchema);

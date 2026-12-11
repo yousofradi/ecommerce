@@ -107,7 +107,7 @@ const api = {
   },
 
   // Products
-  getProducts(page, limit, admin = true, collectionId = '', search = '', hasOptions = '', status = '', useCache = false) {
+  getProducts(page, limit, admin = true, collectionId = '', search = '', hasOptions = '', status = '', useCache = false, extraParams = null) {
     let url = `/products?admin=${admin}`;
     if (page) url += `&page=${page}`;
     if (limit) url += `&limit=${limit}`;
@@ -115,6 +115,10 @@ const api = {
     if (search) url += `&search=${encodeURIComponent(search)}`;
     if (hasOptions) url += `&hasOptions=${hasOptions}`;
     if (status) url += `&status=${status}`;
+    if (extraParams && typeof extraParams === 'object') {
+      if (extraParams.summary) url += '&summary=true';
+      if (extraParams.includeCounts) url += '&includeCounts=true';
+    }
     return this._request(url, { useCache });
   },
   searchProducts(query) {

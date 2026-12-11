@@ -773,12 +773,14 @@ router.get('/', adminAuth, async (req, res) => {
       const limitNum = parseInt(limit) || 50;
       const skip = (pageNum - 1) * limitNum;
       
-      const orders = await Order.find(query)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limitNum);
-        
-      const totalCount = await Order.countDocuments(query);
+      const [orders, totalCount] = await Promise.all([
+        Order.find(query)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limitNum)
+          .lean(),
+        Order.countDocuments(query)
+      ]);
       const totalPages = Math.ceil(totalCount / limitNum);
       
       res.json({
@@ -789,7 +791,7 @@ router.get('/', adminAuth, async (req, res) => {
       });
     } else {
       // Backward compatibility for full fetch
-      const orders = await Order.find(query).sort({ createdAt: -1 });
+      const orders = await Order.find(query).sort({ createdAt: -1 }).lean();
       res.json(orders);
     }
   } catch (err) {

@@ -23,18 +23,17 @@ let currentLimit = 30;
 let searchQuery = '';
 let currentFilter = 'active';
 let selectedProductIds = new Set(); 
+let productsRequestSeq = 0;
 
 async function loadProducts() {
+  const reqSeq = ++productsRequestSeq;
   const tbody = document.getElementById('products-tbody');
   tbody.innerHTML = '<tr><td colspan="6" class="text-center"><div class="spinner"></div></td></tr>';
   try {
-    // Pass the current filter directly as the status parameter
+    // Pass the current filter directly as the status parameter in a single summary + counts request
     const statusParam = currentFilter;
-    
-    const [res, collections] = await Promise.all([
-      api.getProducts(currentPage, currentLimit, true, '', searchQuery, '', statusParam),
-      api.getCollections().catch(() => [])
-    ]);
+    const res = await api.getProducts(currentPage, currentLimit, true, '', searchQuery, '', statusParam, false, { summary: true, includeCounts: true });
+    if (reqSeq !== productsRequestSeq) return;
     
     let products = res.products || res;
     totalPages = res.totalPages || 1;
@@ -49,30 +48,37 @@ async function loadProducts() {
       });
     }
 
+    let counts = res.tabCounts || null;
+    if (!counts) {
+      const [activeRes, lowRes, draftRes] = await Promise.all([
+        api.getProducts(1, 1, true, '', '', '', 'active'),
+        api.getProducts(1, 1, true, '', '', '', 'low_stock'),
+        api.getProducts(1, 1, true, '', '', '', 'draft')
+      ]);
+      if (reqSeq !== productsRequestSeq) return;
+      counts = { active: activeRes.total, low_stock: lowRes.total, draft: draftRes.total };
+    }
+
     if (!products.length) {
       tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:40px">لا توجد منتجات مطابقة للبحث</td></tr>';
-      updatePaginationInfo(0);
+      updatePaginationInfo(0, counts.active, counts.low_stock, counts.draft);
+      updateBulkActions();
       return;
     }
 
     allProducts = products;
-    renderProducts(collections);
-    
-    // Fetch total counts for specific tabs
-    const [activeRes, lowRes, draftRes] = await Promise.all([
-      api.getProducts(1, 1, true, '', '', '', 'active'),
-      api.getProducts(1, 1, true, '', '', '', 'low_stock'),
-      api.getProducts(1, 1, true, '', '', '', 'draft')
-    ]);
-    
-    updatePaginationInfo(res.total || products.length, activeRes.total, lowRes.total, draftRes.total);
+    renderProducts();
+    updatePaginationInfo(res.total || products.length, counts.active, counts.low_stock, counts.draft);
     updateBulkActions();
 
   } catch (err) {
+    if (reqSeq !== productsRequestSeq) return;
     console.error('Failed to load products:', err);
     tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">فشل تحميل المنتجات</td></tr>';
   } finally {
-    document.body.classList.remove('is-loading');
+    if (reqSeq === productsRequestSeq) {
+      document.body.classList.remove('is-loading');
+    }
   }
 }
 
@@ -128,10 +134,8 @@ window.changeLimit = function (limit) {
   loadProducts();
 };
 
-function renderProducts(collections) {
+function renderProducts() {
   const tbody = document.getElementById('products-tbody');
-  const colMap = {};
-  if (collections) collections.forEach(c => colMap[c._id] = c.name);
 
   const getMainImage = (p) => {
     if (p.images && p.images.length > 0) return p.images[0];
@@ -140,6 +144,7 @@ function renderProducts(collections) {
 
   tbody.innerHTML = allProducts.map((p, idx) => {
     const mainImg = getMainImage(p);
+    const thumbImg = mainImg ? api.optimizeImageUrl(mainImg, 100) : '';
     const isInactive = p.status === 'draft' || p.active === false;
     const statusLabel = isInactive ? 'مؤرشف' : 'نشط';
     const statusClass = isInactive ? 'badge-warning' : 'badge-success';
@@ -155,8 +160,8 @@ function renderProducts(collections) {
             onchange="handleProductSelect('${p._id}', this.checked)">
         </td>
         <td style="width:60px; text-align:center;">
-          ${mainImg
-        ? `<img src="${mainImg}" alt="${p.name}" style="width:50px;height:50px;border-radius:10px;object-fit:contain;border:1px solid var(--border-color)">`
+          ${thumbImg
+        ? `<img src="${thumbImg}" alt="${p.name}" width="50" height="50" loading="lazy" decoding="async" style="width:50px;height:50px;border-radius:10px;object-fit:contain;border:1px solid var(--border-color)">`
         : `<div style="width:50px;height:50px;border-radius:10px;background:var(--bg-body);display:flex;align-items:center;justify-content:center;font-size:1.2rem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>`}
         </td>
         <td style="text-align: right; padding-right: 12px;">
@@ -296,10 +301,13 @@ window.bulkAction = async function (action) {
 
     showToast('جاري التحديث...', 'info');
     let hasError = false;
-    for (const id of ids) {
-      try {
-        await api.updateProduct(id, { active: action === 'active', status: action });
-      } catch (e) {
+    const batchSize = 5;
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize);
+      const results = await Promise.allSettled(
+        batch.map(id => api.updateProduct(id, { active: action === 'active', status: action }))
+      );
+      if (results.some(r => r.status === 'rejected')) {
         hasError = true;
       }
     }

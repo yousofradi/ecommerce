@@ -17,8 +17,12 @@ let totalPages = 1;
 
 let paymentMethodsCache = [];
 let paymentNotesCache = '';
+let settingsLoaded = false;
+let ordersRequestSeq = 0;
+let orderSearchDebounce = null;
 
 async function loadOrders() {
+  const reqSeq = ++ordersRequestSeq;
   const tbody = document.getElementById('orders-tbody');
   const selectAllCb = document.getElementById('select-all-orders');
   if (selectAllCb) selectAllCb.checked = false;
@@ -31,9 +35,12 @@ async function loadOrders() {
     
     const [ordersRes, globalSettings, adminSettings] = await Promise.all([
       api.getOrders(showingArchived, currentPage, currentLimit, currentFilter, query),
-      api.getSetting('sundura_global_settings').catch(() => null),
-      api.getSetting('admin_global_settings').catch(() => null)
+      settingsLoaded ? Promise.resolve(null) : api.getSetting('sundura_global_settings').catch(() => null),
+      settingsLoaded ? Promise.resolve(null) : api.getSetting('admin_global_settings').catch(() => null)
     ]);
+
+    if (reqSeq !== ordersRequestSeq) return;
+    if (!settingsLoaded) settingsLoaded = true;
     
     // Support both paginated format and fallback flat format
     if (ordersRes && ordersRes.orders) {
@@ -60,19 +67,25 @@ async function loadOrders() {
     
     renderOrders(allOrdersData);
   } catch (err) {
+    if (reqSeq !== ordersRequestSeq) return;
     console.error(err);
     tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted">فشل تحميل الطلبات</td></tr>';
   } finally {
-    document.body.classList.remove('is-loading');
+    if (reqSeq === ordersRequestSeq) {
+      document.body.classList.remove('is-loading');
+    }
   }
 }
 
 async function loadOrdersSilently() {
+  if (document.hidden) return;
+  const reqSeq = ++ordersRequestSeq;
   try {
     const searchInput = document.getElementById('order-search');
     const query = searchInput ? searchInput.value.trim() : '';
     
     const ordersRes = await api.getOrders(showingArchived, currentPage, currentLimit, currentFilter, query);
+    if (reqSeq !== ordersRequestSeq) return;
     
     if (ordersRes && ordersRes.orders) {
       allOrdersData = ordersRes.orders;
@@ -118,9 +131,11 @@ window.setFilter = function (filter) {
 };
 
 window.filterOrdersClient = function () {
-  // We no longer filter client-side. A search input change should trigger a server load.
-  currentPage = 1;
-  loadOrders();
+  clearTimeout(orderSearchDebounce);
+  orderSearchDebounce = setTimeout(() => {
+    currentPage = 1;
+    loadOrders();
+  }, 350);
 };
 
 function updatePaginationInfo(total) {

@@ -52,7 +52,7 @@ async function clearListCache() {
 // GET /api/products — list all (with pagination & collection filter)
 router.get('/', async (req, res) => {
   try {
-    const { page, limit, admin, collectionId, search, hasOptions, status } = req.query;
+    const { page, limit, admin, collectionId, search, hasOptions, status, summary, includeCounts } = req.query;
     
     // Define cacheKey at the top scope of the route
     let cacheKey = `storefront:products:list:${JSON.stringify({ page, limit, collectionId, search, hasOptions, status })}`;
@@ -135,20 +135,39 @@ router.get('/', async (req, res) => {
       }
     }
 
-    // Optimization: Explicitly select only grid-necessary fields for storefront to slash payload size
-    const fieldsToSelect = admin === 'true' ? '' : 'name basePrice salePrice images imageUrl handle options variants quantity collectionId collectionIds active status sortOrder';
+    // Optimization: Explicitly select only grid-necessary fields for storefront or admin summary table
+    const fieldsToSelect = (admin === 'true' && summary === 'true')
+      ? 'name basePrice salePrice imageUrl images quantity status active sortOrder'
+      : (admin === 'true' ? '' : 'name basePrice salePrice images imageUrl handle options variants quantity collectionId collectionIds active status sortOrder');
+
+    const wantTabCounts = admin === 'true' && includeCounts === 'true';
+    const buildTabCountsPromises = () => wantTabCounts ? [
+      Product.countDocuments({ status: 'active', active: { $ne: false } }),
+      Product.countDocuments({
+        status: 'active',
+        active: { $ne: false },
+        $or: [
+          { quantity: { $in: [1, 2, '1', '2'] } },
+          { $and: [{ quantity: { $type: 'number' } }, { quantity: { $gte: 1, $lte: 2 } }] }
+        ]
+      }),
+      Product.countDocuments({ $or: [{ status: 'draft' }, { active: false }] })
+    ] : [];
 
     if (page || limit) {
       const pageNum = parseInt(page) || 1;
       const limitNum = parseInt(limit) || 20;
       const skip = (pageNum - 1) * limitNum;
       
-      let products, total;
+      let products, total, tabCounts;
       if (manualOrder && !search) {
         // Fetch all matching products then sort and paginate manually or via $in
         // But $in doesn't guarantee order. 
         // Best for small/medium collections: fetch all matching IDs, then paginate.
-        const allMatching = await Product.find(query).select(fieldsToSelect).lean();
+        const [allMatching, ...countResults] = await Promise.all([
+          Product.find(query).select(fieldsToSelect).lean(),
+          ...buildTabCountsPromises()
+        ]);
         total = allMatching.length;
         
         // Sort
@@ -161,19 +180,28 @@ router.get('/', async (req, res) => {
         });
         
         products = allMatching.slice(skip, skip + limitNum).map(optimizeProductData);
+        if (wantTabCounts) {
+          tabCounts = { active: countResults[0], low_stock: countResults[1], draft: countResults[2] };
+        }
       } else {
-        [products, total] = await Promise.all([
+        const [foundProducts, foundTotal, ...countResults] = await Promise.all([
           Product.find(query).select(fieldsToSelect).sort(sortObj).skip(skip).limit(limitNum).lean(),
-          Product.countDocuments(query)
+          Product.countDocuments(query),
+          ...buildTabCountsPromises()
         ]);
-        products = products.map(optimizeProductData);
+        products = foundProducts.map(optimizeProductData);
+        total = foundTotal;
+        if (wantTabCounts) {
+          tabCounts = { active: countResults[0], low_stock: countResults[1], draft: countResults[2] };
+        }
       }
       
       const result = {
         products,
         total,
         page: pageNum,
-        totalPages: Math.ceil(total / limitNum)
+        totalPages: Math.ceil(total / limitNum),
+        ...(tabCounts ? { tabCounts } : {})
       };
 
       if (admin !== 'true') {

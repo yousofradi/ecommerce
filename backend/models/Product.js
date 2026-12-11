@@ -48,5 +48,7 @@ productSchema.index({ collectionId: 1 });
 productSchema.index({ collectionIds: 1 });
 productSchema.index({ handle: 1 });
 productSchema.index({ sortOrder: 1, createdAt: -1 });
+productSchema.index({ status: 1, active: 1, sortOrder: 1, createdAt: -1 });
+productSchema.index({ status: 1, active: 1, quantity: 1 });
 
 module.exports = mongoose.model('Product', productSchema);
