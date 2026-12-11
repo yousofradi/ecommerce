@@ -840,38 +840,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
         track.innerHTML = renderBlock(cols);
 
-        // JS Auto-scroll logic (allows manual scrolling + fixes mobile stickiness)
+        // JS Auto-scroll logic (avoids write-then-read layout thrashing and defers start past initial paint)
         let isHovered = false;
         let isTouching = false;
         let pauseTimeout = null;
+        let lastScroll = null;
+        let stuckFrames = 0;
 
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const autoScroll = () => {
-          if (!isHovered && !isTouching) {
-            const prevScroll = catBar.scrollLeft;
-            catBar.scrollBy({ left: -1 });
-
-            // If it hits the end, start from the beginning
-            if (catBar.scrollLeft === prevScroll) {
-              catBar.scrollLeft = 0;
+          if (!document.hidden && !isHovered && !isTouching && !prefersReducedMotion) {
+            const currentScroll = catBar.scrollLeft;
+            if (lastScroll !== null && currentScroll === lastScroll) {
+              stuckFrames++;
+              if (stuckFrames >= 3) {
+                catBar.scrollLeft = 0;
+                lastScroll = null;
+                stuckFrames = 0;
+                requestAnimationFrame(autoScroll);
+                return;
+              }
+            } else {
+              stuckFrames = 0;
             }
+            lastScroll = currentScroll;
+            catBar.scrollLeft = currentScroll - 1;
           }
           requestAnimationFrame(autoScroll);
         };
 
-        catBar.addEventListener('mouseenter', () => isHovered = true);
-        catBar.addEventListener('mouseleave', () => isHovered = false);
+        catBar.addEventListener('mouseenter', () => { isHovered = true; lastScroll = null; });
+        catBar.addEventListener('mouseleave', () => { isHovered = false; lastScroll = null; });
 
         catBar.addEventListener('touchstart', () => {
           isTouching = true;
+          lastScroll = null;
           if (pauseTimeout) clearTimeout(pauseTimeout);
         }, { passive: true });
         
         catBar.addEventListener('touchend', () => {
           if (pauseTimeout) clearTimeout(pauseTimeout);
-          pauseTimeout = setTimeout(() => { isTouching = false; }, 300);
+          pauseTimeout = setTimeout(() => { isTouching = false; lastScroll = null; }, 300);
         }, { passive: true });
 
-        requestAnimationFrame(autoScroll);
+        if (!prefersReducedMotion) {
+          setTimeout(() => requestAnimationFrame(autoScroll), 2500);
+        }
       } else {
         catBar.style.display = 'none';
       }

@@ -106,7 +106,7 @@ async function renderProductSection(s, products, collections, isFirstSection = f
     <section class="home-section">
       ${s.showTitle !== false && s.title ? `<h2 class="home-section-title">${s.title}</h2>` : ''}
       <div class="products-grid" style="margin-bottom:32px; --cols:${cols}">
-        ${sectionProducts.map((p, idx) => renderStoreCard(p, isFirstSection ? idx >= 4 : true, isFirstSection && idx === 0)).join('')}
+        ${sectionProducts.map((p, idx) => renderStoreCard(p, isFirstSection ? idx >= 4 : true, isFirstSection && idx < 4)).join('')}
       </div>
     </section>`;
 }
