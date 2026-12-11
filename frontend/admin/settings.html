@@ -253,6 +253,13 @@
             <button class="btn btn-danger" onclick="clearSystemCache()" id="clear-cache-btn">مسح الذاكرة المؤقتة</button>
           </div>
 
+          <!-- النسخ الاحتياطي لقاعدة البيانات -->
+          <div class="admin-card" style="border-top: 4px solid #0f766e;">
+            <h3 class="mb-8" style="color: #0f766e;">النسخ الاحتياطي لقاعدة البيانات</h3>
+            <p class="text-sm text-muted mb-16">تحميل نسخة احتياطية كاملة بصيغة JSON تحتوي على جميع بيانات قاعدة البيانات (الطلبات، المنتجات، العملاء، المجموعات، الإعدادات، وغيرها).</p>
+            <button class="btn btn-primary" onclick="downloadDatabaseBackup()" id="db-backup-btn" style="background-color: #0f766e; border-color: #0f766e;">تحميل نسخة احتياطية من قاعدة البيانات</button>
+          </div>
+
           <!-- نقل الصور إلى Cloudflare R2 -->
           <div class="admin-card" style="border-top: 4px solid #f59e0b;">
             <h3 class="mb-8" style="color: #d97706;">Cloudflare R2 Storage</h3>
@@ -265,9 +272,9 @@
     </main>
   </div>
 
-  <script src="js/api.js?v=20260515_v2"></script>
+  <script src="js/api.js?v=20261211_v1"></script>
   <script src="js/auth.js?v=20260515_v2"></script>
-  <script src="js/settings.js?v=20260930_v1"></script>
+  <script src="js/settings.js?v=20261211_v1"></script>
 </body>
 </html>
 

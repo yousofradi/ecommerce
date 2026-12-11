@@ -347,5 +347,24 @@ async function migrateImagesToR2() {
   }
 }
 
+async function downloadDatabaseBackup() {
+  const btn = document.getElementById('db-backup-btn');
+  if (!btn) return;
+
+  try {
+    btn.disabled = true;
+    btn.textContent = 'جاري تحضير النسخة الاحتياطية...';
+
+    await api.downloadDatabaseBackup();
+    showToast('تم تحميل النسخة الاحتياطية بنجاح', 'success');
+  } catch (err) {
+    showToast(err.message || 'فشل تحميل النسخة الاحتياطية', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'تحميل نسخة احتياطية من قاعدة البيانات';
+  }
+}
+
 window.clearSystemCache = clearSystemCache;
 window.migrateImagesToR2 = migrateImagesToR2;
+window.downloadDatabaseBackup = downloadDatabaseBackup;

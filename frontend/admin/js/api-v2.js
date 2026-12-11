@@ -376,6 +376,40 @@ const api = {
     });
   },
 
+  async downloadDatabaseBackup() {
+    const res = await fetch(`${window.API_BASE}/settings/db-backup`, {
+      method: 'GET',
+      headers: {
+        'x-admin-key': this._adminKey()
+      },
+      cache: 'no-store'
+    });
+
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errData = await res.json();
+        if (errData && errData.error) errMsg = errData.error;
+      } catch (e) {}
+      throw new Error(errMsg);
+    }
+
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = (match && match[1]) ? match[1] : `sundura-db-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return filename;
+  },
+
   async markOrdersShippedBatch(orderIds) {
     return await this._request('/orders/ship/batch', {
       method: 'POST',

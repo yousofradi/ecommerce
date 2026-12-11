@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Setting = require('../models/Setting');
 const adminAuth = require('../middleware/adminAuth');
@@ -22,6 +23,58 @@ router.get('/paymentMethods', async (req, res) => {
     res.json(setting && setting.value ? (setting.value.paymentMethods || []) : []);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/settings/db-backup — Export all collections from MongoDB as JSON
+router.get('/db-backup', adminAuth, async (req, res) => {
+  try {
+    if (!req.adminUser || (!req.adminUser.isSuperAdmin && req.adminUser.permissions?.settings !== 'full')) {
+      return res.status(403).json({ error: 'صلاحية غير كافية لتحميل نسخة احتياطية' });
+    }
+
+    const db = mongoose.connection && mongoose.connection.db;
+    if (!db) {
+      return res.status(503).json({ error: 'Database connection is not ready' });
+    }
+
+    const collectionInfos = await db.listCollections().toArray();
+    const collectionNames = collectionInfos
+      .map(c => c.name)
+      .filter(name => name && !name.startsWith('system.'))
+      .sort();
+
+    const entries = await Promise.all(
+      collectionNames.map(async (name) => {
+        const docs = await db.collection(name).find({}).toArray();
+        return [name, docs];
+      })
+    );
+
+    const collections = {};
+    let totalDocuments = 0;
+    for (const [name, docs] of entries) {
+      collections[name] = docs;
+      totalDocuments += docs.length;
+    }
+
+    const now = new Date();
+    const timestamp = now.toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+    const backup = {
+      exportedAt: now.toISOString(),
+      database: db.databaseName,
+      collectionCount: collectionNames.length,
+      totalDocuments,
+      collections
+    };
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="sundura-db-backup-${timestamp}.json"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(JSON.stringify(backup, null, 2));
+  } catch (err) {
+    console.error('Database backup export failed:', err);
+    res.status(500).json({ error: 'Failed to export database backup: ' + err.message });
   }
 });
 
