@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon"
     href="/assets/favicon.png">
-  <title>المنتج | </title>
-  <meta name="description" content="سَندورة… حيث تبدأ المتعة ويكمن الدلع والإبداع 🎀🎨\n( أدوات دراسية مميزة ، ألعاب ، هدايا ، scope )">
+  <title>تفاصيل المنتج | SunduraShop</title>
+  <link rel="canonical" href="https://sundura.pages.dev/product">
+  <meta name="description" content="اكتشف تفاصيل المنتج والصور والخيارات المتاحة في متجر سَندورة SunduraShop.">
   <meta property="og:title" content="SunduraShop">
   <meta property="og:description" content="سَندورة… حيث تبدأ المتعة ويكمن الدلع والإبداع 🎀🎨\n( أدوات دراسية مميزة ، ألعاب ، هدايا، scope )">
   <meta property="og:image" content="/assets/og.png">
@@ -17,29 +18,36 @@
   <link rel="dns-prefetch" href="https://res.cloudinary.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=20261002_v1">
-  <link rel="stylesheet" href="/css/store.css?v=20261002_v1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap"></noscript>
+  <style>html{scrollbar-gutter:stable}:root{--primary:#916c4f;--bg-body:#f7f9fc;--text-main:#1e293b;--text-muted:#64748b;--font-main:'Cairo',system-ui,-apple-system,sans-serif}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font-main);background:var(--bg-body);color:var(--text-main);line-height:1.6;min-height:100vh}.container{max-width:1280px;margin:0 auto;padding:0 20px}.hidden{display:none!important}.store-header{background:#fff;border-bottom:1px solid #eee;padding:10px 0;position:sticky;top:0;z-index:200;box-shadow:0 1px 4px rgba(0,0,0,.06)}.store-header .container{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}.store-logo-img{height:46px;width:46px;display:block}.header-icons{display:flex;align-items:center;gap:12px}.header-icon{background:none;border:none;cursor:pointer;padding:6px;display:inline-flex;align-items:center;justify-content:center}.header-icon svg,.header-icons svg{width:22px;height:22px}.skeleton{background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200% 100%;border-radius:8px;display:block}.skeleton-img{width:100%;aspect-ratio:1/1;border-radius:12px}.skeleton-thumb{width:54px;height:54px;border-radius:8px}.skeleton-title{width:60%;height:24px;margin-bottom:12px;border-radius:6px}.mobile-bottom-nav{display:none}.skip-link{position:absolute;top:-40px;right:16px;background:var(--primary);color:#fff;padding:8px 16px;border-radius:8px;z-index:1000;text-decoration:none;font-weight:700}.skip-link:focus{top:12px}.sticky-cat-bar-wrapper{min-height:94px;border-top:1px solid #f1f5f9;background:#fff}.sticky-cat-bar{min-height:93px;padding:8px 0 12px}@media(max-width:768px){.mobile-bottom-nav{display:block;position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:200}}</style>
+  <link rel="preload" href="/css/style.css?v=20261002_v1" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="/css/store.css?v=20261002_v1" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="/css/style.css?v=20261002_v1">
+    <link rel="stylesheet" href="/css/store.css?v=20261002_v1">
+  </noscript>
 </head>
 
 <body class="has-bottom-nav">
+  <a href="#main-content" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
   <header class="store-header">
     <div class="container">
-      <a href="/" class="header-icon back-btn" onclick="if(history.length > 1) { history.back(); return false; }"><svg
+      <a href="/" class="header-icon back-btn" aria-label="العودة" onclick="if(history.length > 1) { history.back(); return false; }"><svg
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           style="width: 24px; height: 24px; color: var(--text-muted);">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
         </svg></a>
-      <a href="/" class="store-logo-link"><img src="/assets/logo.webp" alt="SunduraShop Logo" class="store-logo-img" onerror="this.onerror=null;this.src='/assets/logo.webp';"></a>
+      <a href="/" class="store-logo-link"><img src="/assets/logo.webp" alt="SunduraShop Logo" class="store-logo-img" width="46" height="46" onerror="this.onerror=null;this.src='/assets/logo.webp';"></a>
 
       <div class="header-icons">
-        <button class="header-icon search-icon-btn" onclick="api.openSearch()">
+        <button class="header-icon search-icon-btn" aria-label="بحث" onclick="api.openSearch()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </button>
-        <a href="#" onclick="Cart.openCart(); return false;" class="nav-item" id="header-cart-link">
+        <a href="#" onclick="Cart.openCart(); return false;" class="nav-item" id="header-cart-link" aria-label="سلة التسوق">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="9" cy="21" r="1" />
             <circle cx="20" cy="21" r="1" />
@@ -49,9 +57,10 @@
         </a>
       </div>
     </div>
+    <div class="sticky-cat-bar-wrapper"><div class="container"><div class="sticky-cat-bar"><div class="sticky-cat-track" id="global-cat-track"></div></div></div></div>
   </header>
 
-  <main>
+  <main id="main-content">
     <div class="container">
       <div class="breadcrumbs hidden" id="breadcrumb-container">
         <a href="/">الرئيسية</a>
@@ -100,21 +109,21 @@
     <nav class="footer-nav">
       <a href="/">الرئيسية</a>
       <a href="/products">المتجر</a>
-      <a href="https://wa.me/201039317393" target="_blank">تواصل معنا</a>
+      <a href="https://wa.me/201039317393" target="_blank" rel="noopener noreferrer">تواصل معنا</a>
     </nav>
 
     <div class="footer-socials"
       style="display:flex;gap:16px;justify-content:center;margin-top:16px;margin-bottom:16px;">
-      <a href="https://www.facebook.com/profile.php?id=61574475453631&locale=ar_AR" target="_blank"
+      <a href="https://www.facebook.com/profile.php?id=61574475453631&locale=ar_AR" target="_blank" rel="noopener noreferrer" aria-label="صفحة فيسبوك SunduraShop"
         style="color:inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2">
           <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
         </svg></a>
-      <a href="https://t.me/sundura_shop" target="_blank" style="color:inherit"><svg width="24" height="24"
+      <a href="https://t.me/sundura_shop" target="_blank" rel="noopener noreferrer" aria-label="قناة تليجرام SunduraShop" style="color:inherit"><svg width="24" height="24"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
         </svg></a>
-      <a href="https://wa.me/201039317393" target="_blank" style="color:inherit"><svg width="24" height="24"
+      <a href="https://wa.me/201039317393" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" style="color:inherit"><svg width="24" height="24"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path
             d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
@@ -149,9 +158,9 @@
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
         </svg>
         <span>السلة</span>
-        <span class="mobile-nav-badge" id="mobile-cart-count" class="mobile-nav-badge" style="display:none">0</span>
+        <span class="mobile-nav-badge" id="mobile-cart-count" style="display:none">0</span>
       </a>
-      <a href="#" target="_blank" class="nav-item" id="nav-wa-link">
+      <a href="#" target="_blank" rel="noopener noreferrer" class="nav-item" id="nav-wa-link" aria-label="Chat on WhatsApp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
           stroke-linejoin="round">
           <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
@@ -159,7 +168,7 @@
         </svg>
         <span>واتساب</span>
       </a>
-      <a href="https://t.me/sundura_shop" target="_blank" class="nav-item" id="nav-tg-link">
+      <a href="https://t.me/sundura_shop" target="_blank" rel="noopener noreferrer" class="nav-item" id="nav-tg-link" aria-label="Visit our Telegram">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
         </svg>

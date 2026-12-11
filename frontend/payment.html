@@ -3,14 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إتمام الدفع — </title>
+  <title>إتمام الدفع | SunduraShop</title>
+  <link rel="canonical" href="https://sundura.pages.dev/payment">
+  <meta name="description" content="تأكيد الدفع وإرسال إيصال التحويل لمتجر SunduraShop.">
   <link rel="icon" href="/assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/store.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap"></noscript>
+  <link rel="preload" href="css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/store.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/store.css">
+  </noscript>
   <style>
+    html{scrollbar-gutter:stable}
+    :root{--primary:#916c4f;--text-main:#1e293b;--text-muted:#64748b;--font-main:'Cairo',system-ui,-apple-system,sans-serif}
+    body{font-family:var(--font-main);color:var(--text-main)}
+    .skip-link{position:absolute;top:-40px;right:16px;background:var(--primary);color:#fff;padding:8px 16px;border-radius:8px;z-index:1000;text-decoration:none;font-weight:700}
+    .skip-link:focus{top:12px}
     .payment-container { width: 100%; max-width: 500px; padding: 12px; box-sizing: border-box; }
     .payment-card { background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 24px); overflow-y: auto; }
     .success-icon { width: 48px; height: 48px; background: #f0fdf4; color: #16a34a; border-radius: 50%; display: flex; align-items:center; justify-content:center; margin: 0 auto; }
@@ -42,8 +54,9 @@
   </style>
 </head>
 <body style="background: #f8fafc; min-height: 100dvh; margin: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+  <a href="#main-content" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
 
-  <div class="payment-container">
+  <main id="main-content" class="payment-container">
     <div class="payment-card">
       <div class="success-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
@@ -84,7 +97,7 @@
         <p class="text-sm text-muted" style="margin: 0; font-size: 0.8rem;">سيتم مراجعة طلبك فور استلام اسكرين التحويل.</p>
       </div>
     </div>
-  </div>
+  </main>
 
   <script src="js/api.js"></script>
   <script>
