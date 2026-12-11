@@ -119,7 +119,7 @@ async function loadPaymentMethods() {
           <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
             <div style="display:flex; align-items:center; gap:10px;">
               <div style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; background:#f8fafc; border-radius:50%; border:1px solid #e2e8f0;">
-                 ${m.logo ? `<img src="${m.logo}" style="max-width:100%; max-height:100%; object-fit:contain;">` : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'}
+                 ${m.logo ? `<img src="${m.logo}" alt="${m.name || ''}" width="36" height="36" style="max-width:100%; max-height:100%; object-fit:contain;">` : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'}
               </div>
               <span style="font-weight:700; font-size:0.95rem; color:var(--text-main);">${m.label}</span>
             </div>
@@ -212,7 +212,7 @@ async function loadCities() {
       );
 
       if (filtered.length === 0) {
-        dropdown.innerHTML = '<div style="padding: 10px; color: #94a3b8; text-align: center;">لا توجد نتائج</div>';
+        dropdown.innerHTML = '<div style="padding: 10px; color: #64748b; text-align: center;">لا توجد نتائج</div>';
       } else {
         dropdown.innerHTML = filtered.map(s => `
           <div class="dropdown-item" style="padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #f1f5f9;" 
@@ -412,7 +412,7 @@ function updatePriceSummary() {
     listEl.innerHTML = items.map(item => `
       <div class="summary-item">
         <div class="summary-item-img-wrapper">
-          ${item.imageUrl ? `<img src="${api.optimizeImageUrl(item.imageUrl, 150)}" class="summary-item-img">` : `
+          ${item.imageUrl ? `<img src="${api.optimizeImageUrl(item.imageUrl, 150)}" alt="${item.name}" width="64" height="64" class="summary-item-img">` : `
             <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#94a3b8">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             </div>

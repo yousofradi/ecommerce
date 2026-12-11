@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sections && sections.length > 0) {
       renderFromConfig(sections, products, collections);
     } else {
-      content.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#94a3b8">لا توجد أقسام معروضة في المتجر حالياً.</div>';
+      content.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#64748b">لا توجد أقسام معروضة في المتجر حالياً.</div>';
     }
 
   } catch (err) {
@@ -38,14 +38,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function renderFromConfig(sections, products, collections) {
   const container = document.getElementById('home-content');
   let html = '';
+  let hasLcp = false;
+  let isFirstProductSection = true;
 
   for (const s of sections) {
     if (s.type === 'products') {
-      html += await renderProductSection(s, products, collections);
+      const sectionHtml = await renderProductSection(s, products, collections, isFirstProductSection);
+      if (sectionHtml) {
+        isFirstProductSection = false;
+        hasLcp = true;
+      }
+      html += sectionHtml;
     } else if (s.type === 'collections') {
-      html += renderCollectionSection(s, collections);
+      const sectionHtml = renderCollectionSection(s, collections, !hasLcp);
+      if (sectionHtml) hasLcp = true;
+      html += sectionHtml;
     } else if (s.type === 'banner') {
-      html += renderBannerSection(s);
+      const sectionHtml = renderBannerSection(s, !hasLcp);
+      if (sectionHtml) hasLcp = true;
+      html += sectionHtml;
     } else if (s.type === 'text') {
       html += renderTextSection(s);
     }
@@ -54,7 +65,7 @@ async function renderFromConfig(sections, products, collections) {
   container.innerHTML = html;
 }
 
-async function renderProductSection(s, products, collections) {
+async function renderProductSection(s, products, collections, isFirstSection = false) {
   let sectionProducts = [];
 
   if (s.productIds && s.productIds.length > 0) {
@@ -95,12 +106,12 @@ async function renderProductSection(s, products, collections) {
     <section class="home-section">
       ${s.showTitle !== false && s.title ? `<h2 class="home-section-title">${s.title}</h2>` : ''}
       <div class="products-grid" style="margin-bottom:32px; --cols:${cols}">
-        ${sectionProducts.map((p, idx) => renderStoreCard(p, idx < 4 ? false : true)).join('')}
+        ${sectionProducts.map((p, idx) => renderStoreCard(p, isFirstSection ? idx >= 4 : true, isFirstSection && idx === 0)).join('')}
       </div>
     </section>`;
 }
 
-function renderCollectionSection(s, collections) {
+function renderCollectionSection(s, collections, isFirstSection = false) {
   let displayCols = collections;
 
   if (s.selectedCollections && s.selectedCollections.length > 0) {
@@ -118,10 +129,11 @@ function renderCollectionSection(s, collections) {
         ${displayCols.map((c, idx) => {
     const img = api.optimizeImageUrl(c.imageUrl, 250);
     const link = `/collection/${c.urlName || c._id}`;
-    const lazyAttr = idx < 4 ? '' : 'loading="lazy"';
+    const lazyAttr = (isFirstSection && idx < 4) ? (idx === 0 ? 'fetchpriority="high"' : '') : 'loading="lazy"';
+    const altText = s.showNames !== false ? '' : c.name;
     return `
             <a href="${link}" class="cat-item">
-              <img src="${img || '/assets/logo.webp'}" alt="${c.name}" ${lazyAttr} onerror="this.onerror=null; this.style.background='#f5efe9';">
+              <img src="${img || '/assets/logo.webp'}" alt="${altText}" width="250" height="250" ${lazyAttr} onerror="this.onerror=null; this.style.background='#f5efe9';">
               ${s.showNames !== false ? `<div class="cat-label">${c.name}</div>` : ''}
             </a>`;
   }).join('')}
@@ -129,7 +141,7 @@ function renderCollectionSection(s, collections) {
     </section>`;
 }
 
-function renderBannerSection(s) {
+function renderBannerSection(s, isFirstSection = false) {
   if (!s.imageUrl) return '';
 
   const getLink = (type, val) => {
@@ -159,7 +171,7 @@ function renderBannerSection(s) {
     <section class="home-section" style="margin-bottom:24px; position:relative;">
       ${s.showTitle !== false && s.title ? `<h2 class="home-section-title" style="margin-bottom:12px">${s.title}</h2>` : ''}
       <div style="position:relative; border-radius:12px; overflow:hidden; box-shadow:0 2px 15px rgba(0,0,0,0.05);">
-        <img src="${api.optimizeImageUrl(s.imageUrl, 1200)}" alt="${s.title || 'Banner'}" style="width:100%; display:block; max-height:500px; object-fit:contain; background:#f8fafc">
+        <img src="${api.optimizeImageUrl(s.imageUrl, 1200)}" alt="${s.title || 'Banner'}" width="1200" height="500" ${isFirstSection ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="width:100%; display:block; max-height:500px; object-fit:contain; background:#f8fafc">
         ${btnsContainer}
       </div>
     </section>`;
@@ -181,7 +193,7 @@ function getImg(product) {
   return '';
 }
 
-function renderStoreCard(p, lazy = true) {
+function renderStoreCard(p, lazy = true, fetchHigh = false) {
   const img = api.optimizeImageUrl(getImg(p), 400);
   const hasVariants = p.variants && p.variants.length > 0;
   const hasOptions = p.options && p.options.length > 0;
@@ -206,12 +218,13 @@ function renderStoreCard(p, lazy = true) {
   const stockHtml = hasLowStock ? `<div class="card-stock-badge">المتبقي : ${Number(p.quantity)}</div>` : '';
 
   const lazyAttr = lazy ? 'loading="lazy"' : '';
+  const priorityAttr = fetchHigh ? 'fetchpriority="high"' : '';
   return `
     <div class="store-product-card" style="display:flex;flex-direction:column;">
       <a href="${productLink}" style="display:block; text-decoration:none; color:inherit; flex:1;">
         <div class="store-product-img" style="position:relative; background:#f8fafc; overflow:hidden; border-radius:12px;">
           ${img ? `
-            <img src="${img}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;transition:transform 0.3s;" ${lazyAttr} decoding="async" class="product-hover-img">
+            <img src="${img}" alt="${p.name}" width="400" height="400" style="width:100%;height:100%;object-fit:contain;transition:transform 0.3s;" ${lazyAttr} ${priorityAttr} decoding="async" class="product-hover-img">
           ` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`}
           ${hasDiscount ? '<span class="discount-badge">خصم</span>' : ''}
         </div>
@@ -222,7 +235,7 @@ function renderStoreCard(p, lazy = true) {
               ${isRange ? '<span style="font-size:0.8rem; font-weight:500; color:#64748b; margin-left:2px;">يبدأ من</span>' : ''}
               ${formatPrice(displayPrice)}
             </span>
-            ${hasDiscount && !isRange ? `<span class="store-price-original" style="text-decoration:line-through; color:#94a3b8; font-size:0.85rem;">${formatPrice(originalPrice)}</span>` : ''}
+            ${hasDiscount && !isRange ? `<span class="store-price-original" style="text-decoration:line-through; color:#64748b; font-size:0.85rem;">${formatPrice(originalPrice)}</span>` : ''}
           </div>
           ${stockHtml}
         </div>

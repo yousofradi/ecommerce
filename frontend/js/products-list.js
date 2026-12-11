@@ -40,7 +40,7 @@ async function loadProducts(page) {
 
     if (countSpan) countSpan.textContent = total;
     
-    const html = products.map((p, idx) => renderProductCard(p, idx < 4 ? false : true)).join('');
+    const html = products.map((p, idx) => renderProductCard(p, idx < 4 ? false : true, idx === 0)).join('');
     grid.innerHTML = html;
     
     renderPagination();
@@ -85,7 +85,7 @@ function getImg(product) {
   return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';
 }
 
-function renderProductCard(p, lazy = true) {
+function renderProductCard(p, lazy = true, fetchHigh = false) {
   const img = api.optimizeImageUrl(getImg(p), 400);
   const salePrice = p.salePrice || p.basePrice;
   const hasDiscount = p.salePrice && p.salePrice < p.basePrice;
@@ -105,11 +105,12 @@ function renderProductCard(p, lazy = true) {
   const stockHtml = hasLowStock ? `<div class="card-stock-badge">المتبقي : ${Number(p.quantity)}</div>` : '';
 
   const lazyAttr = lazy ? 'loading="lazy"' : '';
+  const priorityAttr = fetchHigh ? 'fetchpriority="high"' : '';
   return `
     <div class="store-product-card" style="display:flex;flex-direction:column;">
       <a href="${productLink}" style="display:block; text-decoration:none; color:inherit; flex:1;">
         <div class="store-product-img" style="position:relative">
-          ${img ? `<img src="${img}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain" ${lazyAttr} decoding="async" onerror="this.style.display='none'">` : ''}
+          ${img ? `<img src="${img}" alt="${p.name}" width="400" height="400" style="width:100%;height:100%;object-fit:contain" ${lazyAttr} ${priorityAttr} decoding="async" onerror="this.style.display='none'">` : ''}
           ${hasDiscount ? '<span class="discount-badge">خصم</span>' : ''}
         </div>
         <div class="store-product-info">

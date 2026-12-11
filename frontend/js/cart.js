@@ -221,7 +221,7 @@ Cart.renderSlideCart = function (skipEvaluate = false) {
     return `
       <div class="sc-item">
         <div class="sc-item-top" style="margin-bottom: 0; align-items: stretch;">
-          ${imgSrc ? `<img src="${imgSrc}" class="sc-item-img" alt="${item.name}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : '<div class="sc-item-img sc-item-img-placeholder"></div>'}
+          ${imgSrc ? `<img src="${imgSrc}" class="sc-item-img" alt="${item.name}" width="64" height="64" loading="lazy" decoding="async" onerror="this.style.display='none'">` : '<div class="sc-item-img sc-item-img-placeholder"></div>'}
           
           <div class="sc-item-info" style="display: flex; flex-direction: column; justify-content: space-between;">
             <!-- Top row: Name/Options & Delete button -->
@@ -502,7 +502,7 @@ Cart._renderPromotions = function (data) {
       cg.products.forEach(p => {
         modalHtml += `
           <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='#e2e8f0'" onclick="Cart.addFreeGift('${p.id}', '${p.name.replace(/'/g, "\\'")}', '${p.image}')">
-            <img src="${window.api?.optimizeImageUrl(p.image, 150) || p.image}" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; margin: 0 auto 8px auto; display: block;">
+            <img src="${window.api?.optimizeImageUrl(p.image, 150) || p.image}" alt="${p.name}" width="150" height="150" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; margin: 0 auto 8px auto; display: block;">
             <div style="font-size: 0.85rem; height: 38px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 8px; line-height: 1.4; color: #1e293b; font-weight: 600;">${p.name}</div>
             <button class="btn btn-sm btn-primary" style="width: 100%; padding: 8px; font-size: 0.9rem; font-weight: bold; margin-top: auto;">اختيار</button>
           </div>
@@ -536,7 +536,7 @@ Cart._renderPromotions = function (data) {
 
     let totalHtml = '';
     if (totalDiscount > 0) {
-      totalHtml += `<div style="text-decoration: line-through; color: #94a3b8; font-size: 0.85rem;">${formatPrice(rawTotal)}</div>`;
+      totalHtml += `<div style="text-decoration: line-through; color: #64748b; font-size: 0.85rem;">${formatPrice(rawTotal)}</div>`;
       totalHtml += `<div style="color: #ef4444; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px;">خصم: ${formatPrice(totalDiscount)}</div>`;
     }
     if (freeShipping) {

@@ -80,7 +80,7 @@ async function loadCollectionProducts(page) {
       return;
     }
 
-    grid.innerHTML = products.map((p, idx) => renderProductCard(p, idx < 4 ? false : true)).join('');
+    grid.innerHTML = products.map((p, idx) => renderProductCard(p, idx < 4 ? false : true, idx === 0)).join('');
     renderPagination();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
@@ -121,7 +121,7 @@ function getImg(product) {
   return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';
 }
 
-function renderProductCard(p, lazy = true) {
+function renderProductCard(p, lazy = true, fetchHigh = false) {
   const img = api.optimizeImageUrl(getImg(p), 400);
   const hasVariants = p.variants && p.variants.length > 0;
   const hasOptions = p.options && p.options.length > 0;
@@ -146,12 +146,13 @@ function renderProductCard(p, lazy = true) {
   const stockHtml = hasLowStock ? `<div class="card-stock-badge">المتبقي : ${Number(p.quantity)}</div>` : '';
 
   const lazyAttr = lazy ? 'loading="lazy"' : '';
+  const priorityAttr = fetchHigh ? 'fetchpriority="high"' : '';
   return `
     <div class="store-product-card" style="display:flex;flex-direction:column;">
       <a href="${productLink}" style="display:block; text-decoration:none; color:inherit; flex:1;">
         <div class="store-product-img" style="position:relative; background:#f8fafc; overflow:hidden; border-radius:12px;">
           ${img ? `
-            <img src="${img}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;transition:transform 0.3s;" ${lazyAttr} decoding="async" class="product-hover-img">
+            <img src="${img}" alt="${p.name}" width="400" height="400" style="width:100%;height:100%;object-fit:contain;transition:transform 0.3s;" ${lazyAttr} ${priorityAttr} decoding="async" class="product-hover-img">
           ` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`}
           ${hasDiscount ? '<span class="discount-badge">خصم</span>' : ''}
         </div>
@@ -162,7 +163,7 @@ function renderProductCard(p, lazy = true) {
               ${isRange ? '<span style="font-size:0.8rem; font-weight:500; color:#64748b; margin-left:2px;">يبدأ من</span>' : ''}
               ${formatPrice(displayPrice)}
             </span>
-            ${hasDiscount && !isRange ? `<span class="store-price-original" style="text-decoration:line-through; color:#94a3b8; font-size:0.85rem;">${formatPrice(originalPrice)}</span>` : ''}
+            ${hasDiscount && !isRange ? `<span class="store-price-original" style="text-decoration:line-through; color:#64748b; font-size:0.85rem;">${formatPrice(originalPrice)}</span>` : ''}
           </div>
           ${stockHtml}
         </div>

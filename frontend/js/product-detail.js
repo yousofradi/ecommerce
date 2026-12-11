@@ -88,7 +88,7 @@ function renderProduct(p) {
 
   const thumbsHTML = images.length > 1 ? `
     <div class="product-gallery-thumbs">
-      ${images.map((img, i) => `<img src="${api.optimizeImageUrl(img, 150)}" class="product-gallery-thumb ${i === 0 ? 'active' : ''}" onclick="switchMainImage(${i})" alt="thumb" loading="lazy">`).join('')}
+      ${images.map((img, i) => `<img src="${api.optimizeImageUrl(img, 150)}" width="30" height="30" class="product-gallery-thumb ${i === 0 ? 'active' : ''}" onclick="switchMainImage(${i})" alt="thumb" loading="lazy">`).join('')}
     </div>` : '';
 
   const descText = (p.description || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim();
@@ -101,7 +101,7 @@ function renderProduct(p) {
             <button type="button" class="gallery-nav-btn prev" onclick="event.preventDefault(); switchMainImageByOffset(-1); this.blur();">‹</button>
             <button type="button" class="gallery-nav-btn next" onclick="event.preventDefault(); switchMainImageByOffset(1); this.blur();">›</button>
           ` : ''}
-          <img id="main-product-img" src="${mainImg}" alt="${p.name}" data-index="0" fetchpriority="high" decoding="async" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjwvc3ZnPg=='">
+          <img id="main-product-img" src="${mainImg}" alt="${p.name}" width="600" height="600" data-index="0" fetchpriority="high" decoding="async" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjwvc3ZnPg=='">
         </div>
         ${thumbsHTML}
       </div>
@@ -551,7 +551,7 @@ function renderRelatedProductCard(p) {
     <div class="store-product-card" style="display:flex;flex-direction:column;">
       <a href="${productLink}" style="display:block; text-decoration:none; color:inherit; flex:1;">
         <div class="store-product-img" style="position:relative">
-          ${img ? `<img src="${img}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain" loading="lazy" onerror="this.style.display='none'">` : ''}
+          ${img ? `<img src="${img}" alt="${p.name}" width="400" height="400" style="width:100%;height:100%;object-fit:contain" loading="lazy" onerror="this.style.display='none'">` : ''}
           ${hasDiscount ? '<span class="discount-badge">خصم</span>' : ''}
         </div>
         <div class="store-product-info">

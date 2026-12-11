@@ -27,7 +27,7 @@
 
     const loginLogo = document.getElementById('login-brand-logo');
     if (loginLogo && cachedLogo) {
-      loginLogo.innerHTML = `<img src="${cachedLogo}" onerror="this.onerror=null;this.src='${fallbackLogo}';" style="max-height:100%; max-width:150px; display:block; margin:0 auto;">`;
+      loginLogo.innerHTML = `<img src="${cachedLogo}" alt="Logo" width="150" height="50" onerror="this.onerror=null;this.src='${fallbackLogo}';" style="max-height:100%; max-width:150px; width:auto; height:auto; display:block; margin:0 auto;">`;
     }
 
     // 2. Favicon with asset fallback
@@ -599,7 +599,7 @@ api.openSearch = function () {
           }
           results.innerHTML = filtered.map(p => `
             <a href="/product/${p.handle || p._id}" class="search-result-item">
-              <img src="${api.optimizeImageUrl(p.imageUrl, 100)}" class="search-result-img" loading="lazy" decoding="async" onerror="this.style.display='none'">
+              <img src="${api.optimizeImageUrl(p.imageUrl, 100)}" alt="${p.name}" width="100" height="100" class="search-result-img" loading="lazy" decoding="async" onerror="this.style.display='none'">
               <div class="search-result-info">
                 <div class="search-result-name">${p.name}</div>
                 <div class="search-result-price">${p.salePrice || p.basePrice} ج.م</div>
@@ -678,7 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const loginLogo = document.getElementById('login-brand-logo');
     if (loginLogo) {
-      loginLogo.innerHTML = `<img src="${logoUrl}" onerror="this.onerror=null;this.src='${fallbackLogo}';" style="max-height:100%; max-width:150px; display:block; margin:0 auto;">`;
+      loginLogo.innerHTML = `<img src="${logoUrl}" alt="Logo" width="150" height="50" onerror="this.onerror=null;this.src='${fallbackLogo}';" style="max-height:100%; max-width:150px; width:auto; height:auto; display:block; margin:0 auto;">`;
     }
 
     // 2. Favicon (fallback to assets/favicon.png)
@@ -800,28 +800,43 @@ document.addEventListener('DOMContentLoaded', () => {
     if (twMeta) twMeta.content = fallbackPreview;
   });
 
-  // Inject sticky category bar globally
+  // Inject or reuse sticky category bar globally
   const excludedPaths = ['/cart', '/checkout', '/order-success'];
   const isExcluded = excludedPaths.some(p => window.location.pathname.includes(p));
   const header = document.querySelector('.store-header');
   if (header && !isExcluded) {
-    const catBarWrapper = document.createElement('div');
-    catBarWrapper.className = 'sticky-cat-bar-wrapper';
-    catBarWrapper.innerHTML = '<div class="container"><div class="sticky-cat-bar"><div class="sticky-cat-track" id="global-cat-track"></div></div></div>';
-    header.appendChild(catBarWrapper);
+    let catBarWrapper = header.querySelector('.sticky-cat-bar-wrapper');
+    if (!catBarWrapper) {
+      catBarWrapper = document.createElement('div');
+      catBarWrapper.className = 'sticky-cat-bar-wrapper';
+      catBarWrapper.style.minHeight = '93px';
+      catBarWrapper.innerHTML = '<div class="container"><div class="sticky-cat-bar"><div class="sticky-cat-track" id="global-cat-track"></div></div></div>';
+      header.appendChild(catBarWrapper);
+    }
 
-    api.getCollections().then(cols => {
-      const track = document.getElementById('global-cat-track');
-      const catBar = catBarWrapper.querySelector('.sticky-cat-bar');
-      if (cols && cols.length > 0) {
-        const renderBlock = (list) => list.map(c => `
+    const renderBlock = (list) => list.map(c => `
           <a href="/collection/${c.urlName || c._id}" class="cat-badge">
             <div class="cat-badge-img-wrapper">
-              <img src="${api.optimizeImageUrl(c.imageUrl, 100) || '/assets/logo.webp'}" alt="${c.name}" loading="lazy" decoding="async">
+              <img src="${api.optimizeImageUrl(c.imageUrl, 100) || '/assets/logo.webp'}" alt="" width="52" height="52" loading="lazy" decoding="async">
             </div>
             <span class="cat-badge-name">${c.name}</span>
           </a>
         `).join('');
+
+    const track = document.getElementById('global-cat-track');
+    try {
+      const cachedCols = JSON.parse(localStorage.getItem('sundura_cached_collections') || 'null');
+      if (Array.isArray(cachedCols) && cachedCols.length > 0 && track) {
+        track.innerHTML = renderBlock(cachedCols);
+      }
+    } catch (e) {}
+
+    api.getCollections().then(cols => {
+      const catBar = catBarWrapper.querySelector('.sticky-cat-bar');
+      if (cols && cols.length > 0) {
+        try {
+          localStorage.setItem('sundura_cached_collections', JSON.stringify(cols));
+        } catch (e) {}
 
         track.innerHTML = renderBlock(cols);
 
