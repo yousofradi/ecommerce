@@ -55,7 +55,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Fetch shipping global settings
   try {
     const settings = await api.getSetting('sundura_global_settings').catch(() => null);
-    window._enableBosta = false;
     window._enableEgyptPost = true;
 
     // Load active shipping options
@@ -63,7 +62,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     window._shippingOptions = options || [];
   } catch (err) {
     console.warn('Failed to load global settings, using defaults', err);
-    window._enableBosta = false;
     window._enableEgyptPost = true;
     window._shippingOptions = [];
   }

@@ -35,7 +35,6 @@ let cartItems = []; // [{ product, quantity, selectedOptions, discount }]
 
 function getCarrierInternalValue(name) {
   if (!name) return 'egyptpost';
-  if (name.includes('بوسطة') || name.toLowerCase().includes('bosta')) return 'bosta';
   if (name.includes('البريد') || name.toLowerCase().includes('post')) return 'egyptpost';
   return name;
 }

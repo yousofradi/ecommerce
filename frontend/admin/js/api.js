@@ -163,7 +163,6 @@ const api = {
   cancelOrdersBatch(orderIds) { return this._request('/orders/cancel/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
   activateOrdersBatch(orderIds) { return this._request('/orders/activate/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
   deleteOrdersBatch(orderIds) { return this._request('/orders/delete/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
-  shipOrdersBulk(orderIds) { return this._request('/orders/bulk/ship', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
 
   // Abandoned Carts
   getAbandonedCarts(page = 1, limit = 25) { return this._request(`/abandoned-carts?page=${page}&limit=${limit}`, { admin: true }); },
