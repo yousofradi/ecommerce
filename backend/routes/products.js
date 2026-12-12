@@ -280,7 +280,6 @@ router.get('/handle/:handle', async (req, res) => {
 
 // Helper to process drive images in payload
 const { isR2Configured, uploadToR2 } = require('../utils/r2');
-const axios = require('axios');
 
 async function processDriveUrlToStorage(url, prefix = 'product') {
   if (!isDriveUrl(url)) return url;
@@ -293,8 +292,9 @@ async function processDriveUrlToStorage(url, prefix = 'product') {
       if (!fileId) return await uploadToCloudinary(url);
 
       const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
-      const response = await axios.get(downloadUrl, { responseType: 'arraybuffer' });
-      const buffer = Buffer.from(response.data);
+      const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status} downloading Google Drive image`);
+      const buffer = Buffer.from(await response.arrayBuffer());
 
       return await uploadToR2(buffer, `drive-${fileId}.jpg`, 'sundurashop', prefix);
     } catch (err) {
