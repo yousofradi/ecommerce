@@ -22,7 +22,7 @@ async function run() {
     console.log(`Processing ${citiesData.length} cities...`);
 
     for (const city of citiesData) {
-      const { cityName, cityOtherName, cityId, districts } = city;
+      const { cityName, cityOtherName, districts } = city;
       
       const zones = districts.map(d => ({
         name: d.zoneName,
@@ -30,9 +30,7 @@ async function run() {
         zoneName: d.zoneName,
         zoneOtherName: d.zoneOtherName,
         districtOtherName: d.districtOtherName,
-        bostaZoneId: d.zoneId,
-        bostaDistrictId: d.districtId,
-        bostaAvailable: d.dropOffAvailability !== false
+        dropOffAvailability: d.dropOffAvailability !== false
       }));
 
       // Try to find existing city to preserve fee
@@ -40,7 +38,6 @@ async function run() {
       
       if (existing) {
         existing.cityOtherName = cityOtherName;
-        existing.bostaCityId = cityId;
         existing.zones = zones;
         await existing.save();
         console.log(`Updated city: ${cityName}`);
@@ -48,7 +45,6 @@ async function run() {
         await Shipping.create({
           city: cityName,
           cityOtherName: cityOtherName,
-          bostaCityId: cityId,
           fee: 65, // Default fee if new
           zones: zones
         });

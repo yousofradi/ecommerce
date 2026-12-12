@@ -7,7 +7,6 @@ const adminAuth = require('../middleware/adminAuth');
 const sendWebhook = require('../utils/webhook');
 const { sendPushToAdmins } = require('../utils/push');
 const { adjustStock } = require('../utils/inventory');
-const { createBostaDelivery } = require('../utils/bosta');
 const { orderQueue } = require('../utils/queue');
 const { generateInvoiceInnerHtml } = require('../utils/invoice');
 const { evaluateCartPromotions } = require('./promotions');
@@ -963,52 +962,6 @@ router.post('/unship/batch', adminAuth, async (req, res) => {
     res.json({ message: 'Orders unshipped' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to unship orders' });
-  }
-});
-
-// POST /api/orders/bulk/ship — ship multiple orders via Bosta Bulk API
-router.post('/bulk/ship', adminAuth, async (req, res) => {
-  try {
-    const { orderIds } = req.body;
-    if (!Array.isArray(orderIds)) return res.status(400).json({ error: 'orderIds must be an array' });
-
-    const orders = await Order.find({
-      orderId: { $in: orderIds },
-      status: 'ready',
-      bostaDeliveryId: { $exists: false },
-      carrier: { $ne: 'egyptpost' }
-    });
-    if (!orders.length) return res.json({ message: 'No eligible orders to ship (Egyptpost orders are excluded)', count: 0 });
-
-    const { createBulkBostaDeliveries } = require('../utils/bosta');
-    const result = await createBulkBostaDeliveries(orders);
-
-    // Bosta returns results in the same order as the input deliveries
-    // Support both { deliveries: [] } and direct array [ ... ]
-    let successCount = 0;
-    const deliveries = Array.isArray(result) ? result : (result.deliveries || []);
-
-    if (deliveries && deliveries.length > 0) {
-      for (let i = 0; i < orders.length; i++) {
-        // Find matching response by businessReference (orderId) or by index
-        const bostaRes = deliveries[i];
-        if (bostaRes && (bostaRes._id || bostaRes.id)) {
-          const deliveryId = bostaRes._id || bostaRes.id;
-          await Order.updateOne({ _id: orders[i]._id }, {
-            $set: {
-              bostaDeliveryId: deliveryId,
-              bostaTrackingNumber: bostaRes.trackingNumber
-            }
-          });
-          successCount++;
-        }
-      }
-    }
-
-    res.json({ message: 'تم شحن الطلبات بنجاح', count: successCount });
-  } catch (err) {
-    console.error('Bulk ship error:', err);
-    res.status(500).json({ error: 'Failed to ship orders bulk: ' + err.message });
   }
 });
 

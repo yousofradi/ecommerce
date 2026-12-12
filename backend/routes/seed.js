@@ -221,7 +221,6 @@ router.post('/shipping', adminAuth, async (req, res) => {
       return {
         city: c.cityName,
         cityOtherName: c.cityOtherName,
-        bostaCityId: c.cityId || c.cityCode,
         fee: 85,
         zones: districts.map(d => ({
           name: d.districtName || d.zoneName,
@@ -229,9 +228,6 @@ router.post('/shipping', adminAuth, async (req, res) => {
           zoneName: d.zoneName,
           zoneOtherName: d.zoneOtherName,
           districtOtherName: d.districtOtherName,
-          bostaZoneId: d.zoneId,
-          bostaDistrictId: d.districtId,
-          bostaAvailable: d.dropOffAvailability !== false,
           dropOffAvailability: d.dropOffAvailability !== false
         }))
       };
@@ -301,7 +297,7 @@ router.post('/shipping', adminAuth, async (req, res) => {
         .trim();
     };
 
-    // 1. Seed Egypt Post (dropoff-false zones where Bosta doesn't deliver)
+    // Seed Egypt Post shipping zones
     const egyptPostOpt = options.find(o => o.name.includes('البريد') || o.name.toLowerCase().includes('post'));
     if (egyptPostOpt) {
       newData.forEach(c => {
@@ -329,40 +325,12 @@ router.post('/shipping', adminAuth, async (req, res) => {
       });
     }
 
-    // 2. Seed Bosta (dropoff-true zones where Bosta delivers)
-    const bostaOpt = options.find(o => o.name.includes('بوسطة') || o.name.toLowerCase().includes('bosta'));
-    if (bostaOpt) {
-      newData.forEach(c => {
-        let matchingBostaCity = bostaOpt.cities.find(ec => {
-          const ecNorm = normalizeCityName(ec.city);
-          const cNorm = normalizeCityName(c.city);
-          const cOtherNorm = normalizeCityName(c.cityOtherName);
-          return ecNorm === cNorm || ecNorm === cOtherNorm;
-        });
-
-        if (!matchingBostaCity) {
-          matchingBostaCity = {
-            city: c.cityOtherName || c.city,
-            fee: bostaOpt.cost || 150,
-            zones: []
-          };
-          bostaOpt.cities.push(matchingBostaCity);
-        }
-
-        const dropoffTrueZones = c.zones
-          .filter(z => z.dropOffAvailability === true)
-          .map(z => z.otherName || z.name);
-
-        matchingBostaCity.zones = Array.from(new Set(dropoffTrueZones));
-      });
-    }
-
     await Setting.findOneAndUpdate(
       { key: 'shipping_options' },
       { value: options },
       { upsert: true }
     );
-    console.log('Successfully injected zones into Egypt Post and Bosta shipping options');
+    console.log('Successfully injected zones into Egypt Post shipping options');
 
     // Refresh cache
     const redis = require('../utils/redis');
