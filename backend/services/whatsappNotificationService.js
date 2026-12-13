@@ -56,11 +56,10 @@ async function sendWaMessage(cleanBaseUrl, instance, apikey, targetNumber, messa
   } catch (e) { }
 
   // Fallback: If sendMedia failed but NOT because number is missing from WhatsApp, retry with sendText
-  // eslint-disable-next-line no-undef -- intentionally preserved on refactor/cleanup pending fix/whatsapp-fallback
-  if (!res.ok && mediaObjOrBase64) {
+  if (!res.ok && mediaBase64) {
     const isNoWa = res.status === 400 && (rawText.includes('"exists":false') || rawText.includes('"exists": false'));
     if (!isNoWa) {
-      console.warn(`[WhatsApp] sendMedia failed (${res.status}), trying sendText fallback for ${targetNumber}...`);
+      console.warn(`[WhatsApp] sendMedia failed (${res.status}): ${rawText} — trying sendText fallback for ${targetNumber}...`);
       try {
         const textRes = await fetch(`${cleanBaseUrl}/message/sendText/${instance}`, {
           method: 'POST',
