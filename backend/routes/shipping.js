@@ -272,7 +272,7 @@ router.put('/:id', adminAuth, async (req, res) => {
     if (fee !== undefined) updateData.fee = fee;
     if (zones !== undefined) updateData.zones = zones;
 
-    const shipping = await Shipping.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const shipping = await Shipping.findByIdAndUpdate(req.params.id, updateData, { returnDocument: 'after' });
     
     // Write-Through: Refresh the list cache
     await refreshShippingCache();

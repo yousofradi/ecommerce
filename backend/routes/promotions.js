@@ -29,7 +29,7 @@ router.post('/', adminAuth, async (req, res) => {
 
 router.put('/:id', adminAuth, async (req, res) => {
   try {
-    const updated = await Promotion.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updated = await Promotion.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!updated) return res.status(404).json({ error: 'Promotion not found' });
     res.json(updated);
   } catch (error) {

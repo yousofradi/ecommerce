@@ -116,7 +116,7 @@ router.post('/', async (req, res) => {
     const counter = await Counter.findByIdAndUpdate(
       'orderSeq',
       { $inc: { seq: 1 } },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
     const generatedOrderId = `Order-${counter.seq}`;
 
@@ -653,7 +653,7 @@ router.put('/:orderId', adminAuth, async (req, res) => {
       updates.paidAt = new Date();
     }
 
-    const updatedOrder = await Order.findOneAndUpdate(query, { $set: updates }, { new: true, runValidators: true });
+    const updatedOrder = await Order.findOneAndUpdate(query, { $set: updates }, { returnDocument: 'after', runValidators: true });
     res.json(updatedOrder);
 
     // Trigger Webhooks (WhatsApp, etc.) - Background

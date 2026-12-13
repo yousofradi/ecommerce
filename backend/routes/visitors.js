@@ -13,7 +13,7 @@ router.post('/track', async (req, res) => {
     await VisitorStat.findOneAndUpdate(
       { month },
       { $inc: { count: 1 } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     
     res.json({ success: true });

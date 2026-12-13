@@ -36,7 +36,7 @@ router.put('/:id', adminAuth, async (req, res) => {
     const updated = await GiftCollection.findByIdAndUpdate(
       req.params.id,
       { name, products },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!updated) return res.status(404).json({ error: 'Gift collection not found' });
     res.json(updated);
