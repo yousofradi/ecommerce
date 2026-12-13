@@ -93,4 +93,4 @@ On order cancellation: `POST WEBHOOK_URL` with `{ event: "order.cancelled", data
 | `WEBHOOK_URL` | No | Webhook endpoint for order events |
 | `ADMIN_API_KEY` | Yes | Secret key for admin API access |
 | `PORT` | No | Server port (default: 5000) |
-"# ecommerce" 
+| `ENABLE_SEED` | No | Set to `true` to mount `/api/seed` in production (`NODE_ENV=production`). Disabled in production by default; all remaining `/api/seed` endpoints require `adminAuth`. |
