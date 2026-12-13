@@ -219,7 +219,7 @@ async function importProductsFromCsv({
     const saved = await Product.findOneAndUpdate(
       { name: p.name },
       p,
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     ).lean();
 
     if (saved) {

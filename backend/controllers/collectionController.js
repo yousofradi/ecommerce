@@ -66,7 +66,7 @@ exports.updateCollection = async (req, res) => {
     const existing = await Collection.findById(req.params.id).lean();
     if (!existing) return res.status(404).json({ error: 'Collection not found' });
 
-    const collection = await Collection.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const collection = await Collection.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
 
     try {
       await cache.del('storefront:collections:list');

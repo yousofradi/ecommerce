@@ -21,7 +21,7 @@ exports.createWebhook = async (req, res) => {
 
 exports.updateWebhook = async (req, res) => {
   try {
-    const webhook = await Webhook.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const webhook = await Webhook.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     if (!webhook) return res.status(404).json({ error: 'Webhook not found' });
     res.json(webhook);
   } catch (error) {

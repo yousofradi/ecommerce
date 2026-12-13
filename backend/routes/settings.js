@@ -134,7 +134,7 @@ router.post('/:key', adminAuth, async (req, res) => {
     const setting = await Setting.findOneAndUpdate(
       { key: req.params.key },
       { value: req.body.value },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     
     // Clear cache
