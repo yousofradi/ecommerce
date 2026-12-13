@@ -694,7 +694,11 @@
       try {
         let options = await api.getSetting('shipping_options');
         if (options && Array.isArray(options)) {
-          options = options.filter(o => o && o.name && (o.name.includes('البريد') || o.name.toLowerCase().includes('post')));
+          options = options.filter(o => {
+            if (!o || !o.name) return false;
+            const lower = o.name.toLowerCase();
+            return !lower.includes('bosta') && !o.name.includes('بوسطة');
+          });
         }
         if (!options || !Array.isArray(options) || options.length === 0) {
           options = [
