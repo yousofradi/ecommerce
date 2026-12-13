@@ -7,7 +7,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "lint": "node tests/lint.js",
-    "test": "node tests/smoke.test.js"
+    "test": "node tests/smoke.test.js && node tests/queryBugs.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1108.0",
