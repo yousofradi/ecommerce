@@ -350,7 +350,6 @@
 
       try {
         const rawConfigs = await api.getSetting(CONFIG_KEY, false);
-        console.log('[WhatsApp] Loaded configs:', rawConfigs);
         let configs = Array.isArray(rawConfigs) ? rawConfigs : [];
         
         const newConfig = { 
@@ -368,7 +367,6 @@
           newConfig.isActive = true;
           configs.push(newConfig);
         }
-        console.log('[WhatsApp] Saving updated configs:', configs);
         
         await api.updateSetting(CONFIG_KEY, configs);
         

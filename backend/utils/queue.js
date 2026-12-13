@@ -6,7 +6,6 @@ const orderQueue = new Queue('orderQueue', {
 });
 
 const worker = new Worker('orderQueue', async (job) => {
-    console.log(`[BullMQ] Processing job ${job.id}`);
     const Order = require('../models/Order');
     const sendWebhook = require('./webhook');
     

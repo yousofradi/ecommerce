@@ -11,7 +11,6 @@ async function initPushNotifications() {
   // Check if already subscribed
   const existingSub = await registration.pushManager.getSubscription();
   if (existingSub) {
-    console.log('Already subscribed to push');
     return;
   }
 
@@ -38,8 +37,6 @@ async function initPushNotifications() {
         'x-admin-key': localStorage.getItem('adminKey')
       }
     });
-
-    console.log('Push subscription successful');
   } catch (err) {
     console.error('Failed to subscribe to push', err);
   }
@@ -48,7 +45,7 @@ async function initPushNotifications() {
 // ── Audio Alert System ──
 function playKaching() {
   const audio = new Audio('https://cdn.pixabay.com/audio/2022/11/04/audio_7650b73fdb.mp3');
-  audio.play().catch(e => console.log('Audio playback blocked until user interaction'));
+  audio.play().catch(() => {});
 }
 
 // Listen for messages from Service Worker (optional but good for sync)

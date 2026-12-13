@@ -39,7 +39,6 @@ async function sendWebhookInner(event, data, options = {}) {
     const skipWa = options.webhookOnly === true;
 
     const hasTransferScreenshot = !!(data && data.transferScreenshot && typeof data.transferScreenshot === 'string' && data.transferScreenshot.trim());
-    console.log(`[Webhook] sendWebhook triggered for event: ${event}, order: ${data?.orderId}, hasScreenshot: ${hasTransferScreenshot}`);
     const messageLabel = (event === 'order.paid')
       ? 'الفاتورة'
       : (hasTransferScreenshot ? 'رسالة التحويل' : 'تفاصيل الطلب');
@@ -107,7 +106,6 @@ async function sendWebhookInner(event, data, options = {}) {
               waPayload.text = messageText;
             }
 
-            console.log(`[WhatsApp] Sending to ${finalWaUrl} (target: ${targetNumber}, hasMedia: ${!!mediaBase64})`);
             const res = await fetch(finalWaUrl, {
               method: 'POST',
               headers: {
@@ -365,11 +363,9 @@ ${remainingText}
 
             // 1. Try Primary Phone
             if (primaryPhone) {
-              console.log(`[WhatsApp] Sending customer message to primary phone: ${primaryPhone}`);
               try {
                 const res1 = await sendWaMessage(cleanBaseUrl, customerConf.instance, customerConf.apikey, primaryPhone, customerMessage, customerMedia, data.orderId);
                 if (res1.ok) {
-                  console.log(`[WhatsApp] Successfully sent to customer primary phone: ${primaryPhone}`);
                   sentSuccess = true;
                   successPhone = primaryPhone;
                 } else {
@@ -382,11 +378,9 @@ ${remainingText}
 
             // 2. If primary phone failed or had no WhatsApp, try Secondary Phone
             if (!sentSuccess && secondPhone && secondPhone !== primaryPhone) {
-              console.log(`[WhatsApp] Trying customer secondary phone: ${secondPhone}`);
               try {
                 const res2 = await sendWaMessage(cleanBaseUrl, customerConf.instance, customerConf.apikey, secondPhone, customerMessage, customerMedia, data.orderId);
                 if (res2.ok) {
-                  console.log(`[WhatsApp] Successfully sent to customer secondary phone: ${secondPhone}`);
                   sentSuccess = true;
                   successPhone = secondPhone;
                 } else {
@@ -419,7 +413,6 @@ ${remainingText}
               customerDeliveryStatus.statusText = `⚠️ تعذر إرسال ${failLabel} للعميل : ${customerName}\nرقم الاوردر : ${cleanOrderId} (أرقام العميل ليس عليها واتساب)`;
 
               // Fallback to merchant phone 201039317393
-              console.log(`[WhatsApp] Customer has no WhatsApp. Falling back to merchant at ${fallbackMerchantPhone}`);
               const fallbackMedia = (event === 'order.paid')
                 ? await getInvoiceMedia()
                 : (hasTransferScreenshot ? await getScreenshotMedia() : null);
@@ -452,7 +445,6 @@ ${shortLink}`);
               try {
                 const resFallback = await sendWaMessage(cleanBaseUrl, customerConf.instance, customerConf.apikey, fallbackMerchantPhone, fallbackMessage, fallbackMedia, data.orderId);
                 if (resFallback.ok) {
-                  console.log(`[WhatsApp] Fallback message successfully sent to merchant: ${fallbackMerchantPhone}`);
                   fallbackSentToMerchant = true;
                 } else {
                   console.error(`[WhatsApp] Fallback to merchant failed (${resFallback.status}):`, resFallback.text);
@@ -513,7 +505,6 @@ ${shortLink}`;
 
             // Avoid sending twice if fallback was already sent to this exact number
             if (cleanNumber === '201039317393' && fallbackSentToMerchant) {
-              console.log(`[WhatsApp] Skipping merchant ${cleanNumber} as fallback was already delivered.`);
               continue;
             }
 
@@ -533,9 +524,7 @@ ${shortLink}`;
 
             try {
               const resOwner = await sendWaMessage(cleanBaseUrl, conf.instance, conf.apikey, cleanNumber, ownerMessage, merchantMedia, data.orderId);
-              if (resOwner.ok) {
-                console.log(`[WhatsApp] Merchant message sent to ${cleanNumber}`);
-              } else {
+              if (!resOwner.ok) {
                 console.error(`[WhatsApp] Merchant message failed (${resOwner.status}):`, resOwner.text);
               }
             } catch (err) {
@@ -552,7 +541,6 @@ ${shortLink}`;
     // Delivered with customer notification status included in payload
     if (!skipHttp) {
       const webhooks = await Webhook.find({ active: true, events: event });
-      console.log(`[Webhook] Found ${webhooks.length} active webhooks for event: ${event}`);
 
       if (webhooks.length > 0) {
         const subamount = (data.totalPrice || 0) - (data.shippingFee || 0);
@@ -598,7 +586,6 @@ ${shortLink}`;
         });
 
         const promises = webhooks.map(wh => {
-          console.log(`[Webhook] Sending payload to ${wh.url}...`);
           return fetch(wh.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

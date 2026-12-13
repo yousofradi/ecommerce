@@ -262,7 +262,6 @@ router.get('/public/:orderId', async (req, res) => {
 router.post('/public/:orderId/transfer-info', async (req, res) => {
   try {
     const { transferNumber, transferNotes, transferScreenshot } = req.body;
-    console.log(`Received transfer info for order ${req.params.orderId}:`, req.body);
     
     const order = await Order.findOne({ orderId: req.params.orderId });
     if (!order) return res.status(404).json({ error: 'Order not found' });
@@ -272,11 +271,9 @@ router.post('/public/:orderId/transfer-info', async (req, res) => {
     if (transferNotes !== undefined) order.transferNotes = transferNotes;
     
     await order.save();
-    console.log(`Saved transfer info for order ${req.params.orderId}`);
 
     // Trigger webhook and WhatsApp notifications when transfer screenshot is uploaded
     if (transferScreenshot && typeof transferScreenshot === 'string' && transferScreenshot.trim()) {
-      console.log(`[Order] Triggering webhook and WhatsApp for transfer screenshot on ${order.orderId}`);
       sendWebhook('order.created', order.toObject()).catch(err => {
         console.error('Failed to trigger webhook on transfer screenshot upload:', err);
       });
@@ -1206,20 +1203,15 @@ router.put('/:orderId', adminAuth, async (req, res) => {
           const isNewlyPaid = !order.paid && updatedOrder.paid;
 
           if (updates.forcePaymentWebhook) {
-            console.log(`[Webhook] Force triggering webhooks and WhatsApp for ${event} - order ${updatedOrder.orderId}`);
             await sendWebhook(event, updatedOrder.toObject());
           } else {
             // Normal update: Always send HTTP Webhook for the update unless skipped
             // Also if it just became paid, trigger the order.paid event for both WhatsApp and Webhook
             if (!updates.skipWebhook) {
-              console.log(`[Webhook] Triggering update webhook for order ${updatedOrder.orderId}`);
               await sendWebhook('order.updated', updatedOrder.toObject(), { webhookOnly: true });
-            } else {
-              console.log(`[Webhook] Skipped update webhook for order ${updatedOrder.orderId} due to skipWebhook flag`);
             }
 
             if (isNewlyPaid) {
-              console.log(`[Webhook] Triggering order.paid for order ${updatedOrder.orderId}`);
               await sendWebhook('order.paid', updatedOrder.toObject());
             }
           }
