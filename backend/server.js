@@ -36,15 +36,8 @@ const compression = require('compression');
 app.use(compression()); // gzip all responses
 
 // ── CORS Configuration ──────────────────────────────────
-const corsOptions = {
-  origin: true, // Reflect request origin
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
-  exposedHeaders: ['Content-Disposition'],
-  credentials: true,
-  maxAge: 86400
-};
-app.use(cors(corsOptions));
+const { buildCorsOptions } = require('./config/cors');
+app.use(cors(buildCorsOptions()));
 app.use(express.json({ limit: '5mb' }));
 
 // ── Routes ──────────────────────────────────────────────
