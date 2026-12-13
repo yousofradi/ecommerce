@@ -293,9 +293,6 @@ function renderOrder() {
   govEl.textContent = o.customer.government || 'لا يوجد محافظة';
   if (o.carrier === 'egyptpost') {
     govEl.innerHTML += ' <span class="badge badge-danger" style="background:#fee2e2; color:#dc2626; padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; margin-right:8px; font-weight:700;">البريد المصري</span>';
-  } else if (o.bostaTrackingNumber) {
-    // Legacy tracking number display for historical orders
-    govEl.innerHTML += ` <span class="badge badge-success" style="background:#e0f2fe; color:#0369a1; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; margin-right:8px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">شحن سابق (#${o.bostaTrackingNumber})</span>`;
   }
 
   const viewZone = document.getElementById('view-c-zone');

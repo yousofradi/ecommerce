@@ -55,9 +55,7 @@ const orderSchema = new mongoose.Schema({
   paidAt: { type: Date },
   archived: { type: Boolean, default: false, index: true },
   status: { type: String, enum: ['pending', 'cancelled', 'ready', 'shipped'], default: 'pending' },
-  carrier: { type: String, enum: ['bosta', 'egyptpost'], default: 'egyptpost' }, // 'bosta' is legacy, no longer used
-  bostaDeliveryId: { type: String }, // legacy, no longer used
-  bostaTrackingNumber: { type: String }, // legacy, no longer used
+  carrier: { type: String, enum: ['egyptpost'], default: 'egyptpost' },
   processingStatus: { 
     type: String, 
     enum: ['pending', 'completed', 'failed'], 
