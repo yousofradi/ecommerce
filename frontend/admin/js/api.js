@@ -53,33 +53,44 @@ const api = {
     const controller = new AbortController();
     const id = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
-    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    const method = (opts.method || 'GET').toUpperCase();
+    const headers = { ...(opts.headers || {}) };
+    let finalPath = path;
+
+    if (method !== 'GET') {
+      headers['Content-Type'] = 'application/json';
+    }
+
     const currentKey = this._adminKey();
     if (currentKey) {
       headers['x-admin-key'] = currentKey;
-    }
-    
-    // Add cache busting if not explicitly cached
-    const method = (opts.method || 'GET').toUpperCase();
-    if (opts.useCache !== true && method === 'GET') {
-      opts.cache = 'no-store';
-      path += (path.includes('?') ? '&' : '?') + '_t=' + Date.now();
+      if (method === 'GET') {
+        const separator = finalPath.includes('?') ? '&' : '?';
+        if (!finalPath.includes('adminKey=')) {
+          finalPath += `${separator}adminKey=${encodeURIComponent(currentKey)}`;
+        }
+        if (!finalPath.includes('admin=')) {
+          finalPath += `${finalPath.includes('?') ? '&' : '?'}admin=true`;
+        }
+      }
     }
 
-    if (currentKey && method === 'GET') {
-      if (!path.includes('adminKey=')) {
-        path += (path.includes('?') ? '&' : '?') + 'adminKey=' + encodeURIComponent(currentKey);
-      }
-      if (!path.includes('admin=')) {
-        path += (path.includes('?') ? '&' : '?') + 'admin=true';
-      }
+    if (opts.useCache !== true && method === 'GET') {
+      opts.cache = 'no-store';
+      const separator = finalPath.includes('?') ? '&' : '?';
+      finalPath += `${separator}_t=${Date.now()}`;
     }
-    
+
+    if (API_BASE === 'API_URL' + '_PLACEHOLDER') {
+      if (id) clearTimeout(id);
+      console.error(`CRITICAL: API URL is not configured (Value: ${API_BASE})`);
+      throw new Error('خطأ في تهيئة الاتصال بالخادم. يرجى مراجعة الإعدادات.');
+    }
     try {
-      const res = await fetch(`${API_BASE}${path}`, { ...opts, headers, signal: controller.signal });
+      const res = await fetch(`${API_BASE}${finalPath}`, { ...opts, headers, signal: controller.signal });
       const data = await res.json();
       if (!res.ok) {
-        if (res.status === 401 && path.includes('/employees/me')) {
+        if (res.status === 401 && finalPath.includes('/employees/me')) {
           localStorage.removeItem('adminKey');
           localStorage.removeItem('adminUser');
           localStorage.removeItem('adminPermissions');
@@ -96,7 +107,7 @@ const api = {
   },
 
   // Products
-  getProducts(page, limit, admin = true, collectionId = '', search = '', hasOptions = '', status = '') {
+  getProducts(page, limit, admin = true, collectionId = '', search = '', hasOptions = '', status = '', useCache = false, extraParams = null) {
     let url = `/products?admin=${admin}`;
     if (page) url += `&page=${page}`;
     if (limit) url += `&limit=${limit}`;
@@ -104,13 +115,19 @@ const api = {
     if (search) url += `&search=${encodeURIComponent(search)}`;
     if (hasOptions) url += `&hasOptions=${hasOptions}`;
     if (status) url += `&status=${status}`;
-    return this._request(url, { useCache: false });
+    if (extraParams && typeof extraParams === 'object') {
+      if (extraParams.summary) url += '&summary=true';
+      if (extraParams.includeCounts) url += '&includeCounts=true';
+    }
+    return this._request(url, { useCache });
   },
   searchProducts(query) {
     return this._request(`/products?admin=false&search=${encodeURIComponent(query)}`);
   },
-  getProductsByCollection(collectionId) {
-    return this._request(`/products?collectionId=${collectionId}`);
+  getProductsByCollection(collectionId, limit = 0) {
+    let url = `/products?collectionId=${collectionId}`;
+    if (limit > 0) url += `&limit=${limit}`;
+    return this._request(url);
   },
   getProduct(id) { return this._request(`/products/${id}`, { admin: true }); },
   getProductByHandle(handle) { return this._request(`/products/handle/${handle}`); },
@@ -145,9 +162,10 @@ const api = {
 
   // Orders
   createOrder(d) { return this._request('/orders', { method: 'POST', body: JSON.stringify(d) }); },
-  getOrders(archived = false, page = null, limit = null, status = null, search = null) {
+  getOrders(archived = false, page = 1, limit = 50, status = 'all', search = '') {
     let url = `/orders?archived=${archived}`;
-    if (page && limit) url += `&page=${page}&limit=${limit}`;
+    if (page) url += `&page=${page}`;
+    if (limit) url += `&limit=${limit}`;
     if (status && status !== 'all') url += `&status=${status}`;
     if (search) url += `&search=${encodeURIComponent(search)}`;
     return this._request(url, { admin: true });
@@ -163,14 +181,20 @@ const api = {
   cancelOrdersBatch(orderIds) { return this._request('/orders/cancel/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
   activateOrdersBatch(orderIds) { return this._request('/orders/activate/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
   deleteOrdersBatch(orderIds) { return this._request('/orders/delete/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },
+  triggerOrderPaid(id, currentOrderData) {
+    return this._request(`/orders/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ ...currentOrderData, forcePaymentWebhook: true }),
+      admin: true
+    });
+  },
 
-  // Abandoned Carts
+  // Customers
   getAbandonedCarts(page = 1, limit = 25) { return this._request(`/abandoned-carts?page=${page}&limit=${limit}`, { admin: true }); },
   getAbandonedCart(id) { return this._request(`/abandoned-carts/${id}`, { admin: true }); },
   deleteAbandonedCart(id) { return this._request(`/abandoned-carts/${id}`, { method: 'DELETE', admin: true }); },
   deleteAllAbandonedCarts() { return this._request('/abandoned-carts', { method: 'DELETE', admin: true }); },
-
-  // Customers
+  getDashboardStats() { return this._request('/stats/dashboard', { admin: true }); },
   getCustomers() { return this._request('/customers', { admin: true }); },
   getCustomer(phone) { return this._request(`/customers/${phone}`, { admin: true }); },
   updateCustomer(phone, d) { return this._request(`/customers/${phone}`, { method: 'PUT', body: JSON.stringify(d), admin: true }); },
@@ -192,7 +216,6 @@ const api = {
   updateWebhook(id, d) { return this._request(`/webhooks/${id}`, { method: 'PUT', body: JSON.stringify(d), admin: true }); },
   deleteWebhook(id) { return this._request(`/webhooks/${id}`, { method: 'DELETE', admin: true }); },
 
-  // Settings
   getSetting(key, useCache = false) { 
     return this._request(`/settings/${key}?admin=true`, { useCache, admin: true }); 
   },
@@ -201,48 +224,6 @@ const api = {
     // Invalidate cache immediately
     sessionStorage.removeItem(`api_cache_/settings/${key}`);
     return res;
-  },
-
-  migrateImagesToR2() {
-    return this._request('/upload/migrate-to-r2', {
-      method: 'POST',
-      admin: true,
-      timeout: 600000
-    });
-  },
-
-  async downloadDatabaseBackup() {
-    const res = await fetch(`${window.API_BASE}/settings/db-backup`, {
-      method: 'GET',
-      headers: {
-        'x-admin-key': this._adminKey()
-      },
-      cache: 'no-store'
-    });
-
-    if (!res.ok) {
-      let errMsg = `HTTP ${res.status}`;
-      try {
-        const errData = await res.json();
-        if (errData && errData.error) errMsg = errData.error;
-      } catch (e) {}
-      throw new Error(errMsg);
-    }
-
-    const disposition = res.headers.get('Content-Disposition') || '';
-    const match = disposition.match(/filename="?([^"]+)"?/i);
-    const filename = (match && match[1]) ? match[1] : `sundura-db-backup-${new Date().toISOString().slice(0, 10)}.json`;
-
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return filename;
   },
 
   // Auth check & Employee Management
@@ -309,6 +290,9 @@ const api = {
       }
     }
   },
+
+  // Visitors
+  getVisitors() { return this._request('/visitors', { admin: true }); },
 
   // File Upload
   uploadFile(file, onProgress, prefix) {
@@ -384,17 +368,61 @@ const api = {
     });
   },
 
+  migrateImagesToR2() {
+    return this._request('/upload/migrate-to-r2', {
+      method: 'POST',
+      admin: true,
+      timeout: 600000
+    });
+  },
+
+  async downloadDatabaseBackup() {
+    const res = await fetch(`${window.API_BASE}/settings/db-backup`, {
+      method: 'GET',
+      headers: {
+        'x-admin-key': this._adminKey()
+      },
+      cache: 'no-store'
+    });
+
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errData = await res.json();
+        if (errData && errData.error) errMsg = errData.error;
+      } catch (e) {}
+      throw new Error(errMsg);
+    }
+
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = (match && match[1]) ? match[1] : `sundura-db-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return filename;
+  },
+
   async markOrdersShippedBatch(orderIds) {
     return await this._request('/orders/ship/batch', {
       method: 'POST',
-      body: JSON.stringify({ orderIds })
+      body: JSON.stringify({ orderIds }),
+      admin: true
     });
   },
 
   async unmarkOrdersShippedBatch(orderIds) {
     return await this._request('/orders/unship/batch', {
       method: 'POST',
-      body: JSON.stringify({ orderIds })
+      body: JSON.stringify({ orderIds }),
+      admin: true
     });
   },
 
@@ -502,6 +530,36 @@ window.showConfirmModal = function (title, message, type = 'danger') {
       }
     };
   });
+};
+
+// ── Optimize image URL utility ────────────────────────
+api.optimizeImageUrl = function(url, width) {
+  if (!url || typeof url !== 'string') {
+    return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2FhYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';
+  }
+
+  // Bypass if it's already an R2 URL (pre-optimized by backend sharp)
+  if (url.includes('r2.dev') || url.includes('r2.cloudflarestorage.com') || url.includes('pub-')) {
+    return url;
+  }
+
+  if (url.includes('res.cloudinary.com')) {
+    let cleanUrl = url.replace(/\.(png|jpe?g|gif)$/i, '.webp');
+    const parts = cleanUrl.split('/upload/');
+    if (parts.length === 2) {
+      const prefix = parts[0] + '/upload';
+      const rest = parts[1].replace(/^(?:[a-z]+_[^/,]+(?:,[a-z]+_[^/,]+)*)\//i, '');
+      
+      // OPTIMIZATION: If width is requested (thumbnail), use quantized widths and eco quality to save massive bandwidth.
+      if (width) {
+        const w = width <= 150 ? 150 : 400; // Snap to 150 or 400 to limit transformations
+        return `${prefix}/f_auto,q_auto:eco,w_${w}/${rest}`;
+      }
+      // If no width requested, serve raw pre-optimized WebP (0 transformations)
+      return `${prefix}/${rest}`;
+    }
+  }
+  return url;
 };
 
 // ── Currency formatter ─────────────────────────────────

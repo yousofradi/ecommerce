@@ -668,10 +668,6 @@ function initUnsavedChangesBar() {
     .unsaved-bar.visible {
       top: 20px;
     }
-    .unsaved-bar span {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
     .unsaved-actions {
       display: flex;
       gap: 12px;
@@ -693,12 +689,9 @@ function initUnsavedChangesBar() {
     .btn-save-changes {
       background: #10b981;
       color: #fff;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
     }
     .btn-save-changes:hover {
       background: #059669;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
     }
     .btn-discard-changes {
       background: #475569;
@@ -727,10 +720,11 @@ function initUnsavedChangesBar() {
         padding: 10px;
       }
     }
+
   `;
   document.head.appendChild(style);
 
-  // Inject HTML
+  // Inject Unsaved Bar HTML
   const bar = document.createElement('div');
   bar.className = 'unsaved-bar';
   bar.id = 'unsaved-changes-bar';
@@ -765,7 +759,9 @@ function initUnsavedChangesBar() {
       el.classList.contains('selection-checkbox') ||
       el.classList.contains('pli-checkbox') ||
       el.classList.contains('product-select-cb') ||
-      el.classList.contains('product-variant-cb');
+      el.classList.contains('product-variant-cb') ||
+      el.id === 'page-dropdown' ||
+      el.id === 'items-per-page';
   };
 
   // Detect changes
@@ -817,7 +813,7 @@ function initUnsavedChangesBar() {
 
     const oldText = btn.textContent;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2.5px;margin:0;"></span> جاري الحفظ...';
+    btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;margin-right:8px;display:inline-block;vertical-align:middle;"></span> جاري الحفظ...';
 
     try {
       if (window.handleGlobalSave) {
