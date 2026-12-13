@@ -653,6 +653,7 @@ async function saveCollection(e) {
   };
 
   try {
+    let savedCol;
     if (collectionId) {
       savedCol = await api.updateCollection(collectionId, data);
       showToast('تم التحديث بنجاح');

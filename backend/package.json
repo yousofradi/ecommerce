@@ -5,11 +5,12 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "lint": "node tests/lint.js",
+    "test": "node tests/smoke.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1108.0",
-    "axios": "^1.7.0",
     "bullmq": "^5.76.8",
     "cloudinary": "^2.10.0",
     "compression": "^1.8.1",
@@ -22,10 +23,14 @@
     "multer": "^2.1.1",
     "multer-storage-cloudinary": "^2.2.1",
     "sharp": "^0.35.3",
-    "uuid": "^11.1.0",
     "web-push": "^3.6.7"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }

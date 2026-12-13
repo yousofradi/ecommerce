@@ -421,40 +421,8 @@ window.showConfirmModal = function (title, message) {
   });
 };
 
-// ── Currency formatter ─────────────────────────────────
-function formatPrice(p) {
-  return `${Math.round(Number(p || 0)).toLocaleString('ar-EG', { useGrouping: false })} ج.م`;
-}
-
-// ── Optimize image URL utility ────────────────────────
-api.optimizeImageUrl = function(url, width) {
-  if (!url || typeof url !== 'string') {
-    return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2FhYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';
-  }
-
-  // Bypass if it's already an R2 URL (pre-optimized by backend sharp)
-  if (url.includes('r2.dev') || url.includes('r2.cloudflarestorage.com') || url.includes('pub-')) {
-    return url;
-  }
-
-  if (url.includes('res.cloudinary.com')) {
-    let cleanUrl = url.replace(/\.(png|jpe?g|gif)$/i, '.webp');
-    const parts = cleanUrl.split('/upload/');
-    if (parts.length === 2) {
-      const prefix = parts[0] + '/upload';
-      const rest = parts[1].replace(/^(?:[a-z]+_[^/,]+(?:,[a-z]+_[^/,]+)*)\//i, '');
-      
-      // OPTIMIZATION: If width is requested (thumbnail), use quantized widths and eco quality to save massive bandwidth.
-      if (width) {
-        const w = width <= 150 ? 150 : 400; // Snap to 150 or 400 to limit transformations
-        return `${prefix}/f_auto,q_auto:eco,w_${w}/${rest}`;
-      }
-      // If no width requested (main image), serve raw pre-optimized WebP (0 transformations)
-      return `${prefix}/${rest}`;
-    }
-  }
-  return url;
-};
+// ── Shared helpers delegation (from js/shared-helpers.js) ─
+api.optimizeImageUrl = window.optimizeImageUrl || function(url) { return url || ''; };
 
 // ── Mobile sidebar toggle (auto-init) ─────────────────
 document.addEventListener('DOMContentLoaded', () => {

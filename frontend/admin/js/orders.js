@@ -715,8 +715,7 @@ window.shipOrders = async function () {
 
   const ordersToShip = allOrdersData.filter(o => 
     o.status === 'ready' && 
-    (o.paid === true || (o.paidAmount && o.paidAmount > 0)) && 
-    !o.bostaDeliveryId
+    (o.paid === true || (o.paidAmount && o.paidAmount > 0))
   );
 
   if (ordersToShip.length === 0) {

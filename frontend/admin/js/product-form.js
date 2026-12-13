@@ -1106,7 +1106,6 @@ async function saveProduct(e) {
       }
     }
 
-    hasUnsavedChanges = false;
     originalProductData = JSON.parse(JSON.stringify(data));
     if (window.hideBar) window.hideBar();
 

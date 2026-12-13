@@ -59,8 +59,6 @@ async function sendWhatsAppMessage(text, mediaInput) {
         waPayload.text = text;
       }
 
-      console.log(`[WhatsApp Alert] Sending to ${finalWaUrl} (target: ${cleanNumber}, hasImage: ${!!pngBase64})`);
-
       fetch(finalWaUrl, {
         method: 'POST',
         headers: {
@@ -79,7 +77,6 @@ async function sendWhatsAppMessage(text, mediaInput) {
           if (pngBase64) {
             const isNoWa = res.status === 400 && (rawText.includes('"exists":false') || rawText.includes('"exists": false'));
             if (!isNoWa) {
-              console.log(`[WhatsApp Alert] Retrying with sendText fallback for ${cleanNumber}...`);
               fetch(`${cleanBaseUrl}/message/sendText/${conf.instance}`, {
                 method: 'POST',
                 headers: {
@@ -95,8 +92,6 @@ async function sendWhatsAppMessage(text, mediaInput) {
               }).catch(err => console.warn('[WhatsApp Alert] Fallback sendText failed:', err.message));
             }
           }
-        } else {
-          console.log(`[WhatsApp Alert] Successfully sent alert to ${cleanNumber}`);
         }
       })
       .catch((err) => {

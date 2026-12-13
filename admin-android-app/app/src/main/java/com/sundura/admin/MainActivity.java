@@ -30,10 +30,8 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setUseWideViewPort(true);   // Fits viewport to layout size
         webSettings.setLoadWithOverviewMode(true);
 
-        // Load the Admin dashboard URL
-        // TODO: Replace this URL with your production Vercel storefront domain
-        // (Make sure to point specifically to your /admin/ directory or /admin/index.html)
-        myWebView.loadUrl("https://your-vercel-domain.vercel.app/admin");
+        // Load the Admin dashboard URL (standalone Cloudflare Pages project for frontend/admin/)
+        myWebView.loadUrl("https://sundura-admin.pages.dev/");
 
         // Handle native back presses to navigate backwards inside the WebView
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
