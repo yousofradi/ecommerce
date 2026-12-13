@@ -49,7 +49,8 @@ const api = {
   _adminKey() { return localStorage.getItem('adminKey') || ''; },
 
   async _request(path, opts = {}) {
-    const timeoutMs = typeof opts.timeout === 'number' ? opts.timeout : 15000;
+    const defaultTimeout = (window.SUNDURA_CONFIG && window.SUNDURA_CONFIG.DEFAULT_REQUEST_TIMEOUT_MS) || 15000;
+    const timeoutMs = typeof opts.timeout === 'number' ? opts.timeout : defaultTimeout;
     const controller = new AbortController();
     const id = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
@@ -81,7 +82,8 @@ const api = {
       finalPath += `${separator}_t=${Date.now()}`;
     }
 
-    if (API_BASE === 'API_URL' + '_PLACEHOLDER') {
+    const placeholderToken = (window.SUNDURA_CONFIG && window.SUNDURA_CONFIG.API_PLACEHOLDER_TOKEN) || ('API_URL' + '_PLACEHOLDER');
+    if (API_BASE === placeholderToken) {
       if (id) clearTimeout(id);
       console.error(`CRITICAL: API URL is not configured (Value: ${API_BASE})`);
       throw new Error('خطأ في تهيئة الاتصال بالخادم. يرجى مراجعة الإعدادات.');
@@ -532,40 +534,8 @@ window.showConfirmModal = function (title, message, type = 'danger') {
   });
 };
 
-// ── Optimize image URL utility ────────────────────────
-api.optimizeImageUrl = function(url, width) {
-  if (!url || typeof url !== 'string') {
-    return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2FhYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';
-  }
-
-  // Bypass if it's already an R2 URL (pre-optimized by backend sharp)
-  if (url.includes('r2.dev') || url.includes('r2.cloudflarestorage.com') || url.includes('pub-')) {
-    return url;
-  }
-
-  if (url.includes('res.cloudinary.com')) {
-    let cleanUrl = url.replace(/\.(png|jpe?g|gif)$/i, '.webp');
-    const parts = cleanUrl.split('/upload/');
-    if (parts.length === 2) {
-      const prefix = parts[0] + '/upload';
-      const rest = parts[1].replace(/^(?:[a-z]+_[^/,]+(?:,[a-z]+_[^/,]+)*)\//i, '');
-      
-      // OPTIMIZATION: If width is requested (thumbnail), use quantized widths and eco quality to save massive bandwidth.
-      if (width) {
-        const w = width <= 150 ? 150 : 400; // Snap to 150 or 400 to limit transformations
-        return `${prefix}/f_auto,q_auto:eco,w_${w}/${rest}`;
-      }
-      // If no width requested, serve raw pre-optimized WebP (0 transformations)
-      return `${prefix}/${rest}`;
-    }
-  }
-  return url;
-};
-
-// ── Currency formatter ─────────────────────────────────
-function formatPrice(p) {
-  return `${Math.round(Number(p || 0)).toLocaleString('ar-EG', { useGrouping: false })} ج.م`;
-}
+// ── Shared helpers delegation (from ../js/shared-helpers.js) ─
+api.optimizeImageUrl = window.optimizeImageUrl || function(url) { return url || ''; };
 
 // ── Mobile sidebar toggle (auto-init) ─────────────────
 document.addEventListener('DOMContentLoaded', () => {
