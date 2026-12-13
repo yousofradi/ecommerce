@@ -3,12 +3,11 @@ const router = express.Router();
 const Product = require('../models/Product');
 const adminAuth = require('../middleware/adminAuth');
 const multer = require('multer');
-const csv = require('csv-parser');
 const fs = require('fs');
-const path = require('path');
 
 const upload = multer({ dest: 'uploads/' });
-const { uploadToCloudinary, isDriveUrl, optimizeCloudinaryUrl } = require('../utils/cloudinary');
+const { optimizeCloudinaryUrl } = require('../utils/cloudinary');
+const { processDriveImages, importProductsFromCsv } = require('../services/productImportService');
 
 // Helper to optimize product images for delivery
 function optimizeProductData(p) {
@@ -277,70 +276,6 @@ router.get('/handle/:handle', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch product by handle' });
   }
 });
-
-// Helper to process drive images in payload
-const { isR2Configured, uploadToR2 } = require('../utils/r2');
-
-async function processDriveUrlToStorage(url, prefix = 'product') {
-  if (!isDriveUrl(url)) return url;
-  
-  if (isR2Configured) {
-    try {
-      // 1. Extract file ID from drive URL
-      const fileIdMatch = url.match(/[-\w]{25,}/);
-      const fileId = fileIdMatch ? fileIdMatch[0] : null;
-      if (!fileId) return await uploadToCloudinary(url);
-
-      const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
-      const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status} downloading Google Drive image`);
-      const buffer = Buffer.from(await response.arrayBuffer());
-
-      return await uploadToR2(buffer, `drive-${fileId}.jpg`, 'sundurashop', prefix);
-    } catch (err) {
-      console.error('Failed to upload drive image to R2, falling back to Cloudinary:', err.message);
-      return await uploadToCloudinary(url);
-    }
-  } else {
-    return await uploadToCloudinary(url);
-  }
-}
-
-async function processDriveImages(body) {
-  try {
-    const prefix = (body.handle || body.name || 'product').replace(/[^a-zA-Z0-9\u0600-\u06FF-]/g, '-');
-    const uploadedCache = new Map();
-
-    const processUrlWithCache = async (url, itemPrefix) => {
-      if (!url) return url;
-      if (uploadedCache.has(url)) {
-        return uploadedCache.get(url);
-      }
-      const uploadedUrl = await processDriveUrlToStorage(url, itemPrefix);
-      uploadedCache.set(url, uploadedUrl);
-      return uploadedUrl;
-    };
-    
-    if (body.imageUrl) {
-      body.imageUrl = await processUrlWithCache(body.imageUrl, prefix);
-    }
-    if (Array.isArray(body.images)) {
-      for (let i = 0; i < body.images.length; i++) {
-        body.images[i] = await processUrlWithCache(body.images[i], `${prefix}-${i + 1}`);
-      }
-    }
-    if (Array.isArray(body.variants)) {
-      for (let i = 0; i < body.variants.length; i++) {
-        const v = body.variants[i];
-        if (v.imageUrl) {
-          v.imageUrl = await processUrlWithCache(v.imageUrl, `${prefix}-var-${i + 1}`);
-        }
-      }
-    }
-  } catch (err) {
-    console.error('Error processing drive images:', err);
-  }
-}
 
 // ── Admin ───────────────────────────────────────────────
 
@@ -651,171 +586,25 @@ router.post('/import', adminAuth, upload.single('file'), async (req, res) => {
     const { deleteAll, createCollections } = req.body;
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
-    const cleanPrice = (val) => {
-      if (val === null || val === undefined || val === '') return null;
-      const cleaned = val.toString().replace(/[^\d.]/g, '');
-      return cleaned === '' ? 0 : parseFloat(cleaned);
-    };
-
-    if (deleteAll === 'true') {
-      await Product.deleteMany({});
-      await clearListCache();
-    }
-
-    const normalizeArabic = (str) => {
-      if (!str) return '';
-      return str.trim()
-        .replace(/[أإآ]/g, 'ا')
-        .replace(/ة/g, 'ه')
-        .replace(/ى/g, 'ي')
-        .toLowerCase();
-    };
-
-    // Get all collections to map names
-    const Collection = require('../models/Collection');
-    let collections = await Collection.find({});
-    const collectionMap = {};
-    collections.forEach(c => {
-      collectionMap[normalizeArabic(c.name)] = c._id;
+    const count = await importProductsFromCsv({
+      filePath: req.file.path,
+      deleteAll,
+      createCollections,
+      updateStorefrontCache,
+      clearListCache,
+      optimizeProductData
     });
 
-    const productsToSave = [];
-    let currentProduct = null;
-
-    const stream = fs.createReadStream(req.file.path).pipe(csv({
-      mapHeaders: ({ header }) => header.toLowerCase().replace(/\ufeff/g, '').trim()
-    }));
-
-    for await (const row of stream) {
-      const title = row['title'] ? row['title'].trim() : '';
-      
-      // 1. Detect New Product
-      if (title) {
-        currentProduct = {
-          name: title,
-          description: row['description'] || '',
-          basePrice: cleanPrice(row['p-price']),
-          salePrice: row['p-sale-price'] ? cleanPrice(row['p-sale-price']) : null,
-          imageUrl: '',
-          images: [],
-          status: (row['status'] || 'active').toLowerCase(),
-          quantity: (row['quantity'] === 'Available' || !row['quantity']) ? null : (parseInt(row['quantity']) || 0),
-          collectionIds: [],
-          options: [],
-          variants: []
-        };
-
-        const imagesVal = row['images'];
-        if (imagesVal) {
-          const imgs = imagesVal.split(/\s+/).filter(url => url.startsWith('http'));
-          currentProduct.images = imgs;
-          currentProduct.imageUrl = imgs[0] || '';
-        }
-
-        const collectionsVal = row['collections'];
-        if (collectionsVal) {
-          const names = collectionsVal.split(',').map(n => n.trim()).filter(Boolean);
-          for (const name of names) {
-            const normName = normalizeArabic(name);
-            if (collectionMap[normName]) {
-              currentProduct.collectionIds.push(collectionMap[normName]);
-            } else if (createCollections === 'true') {
-              try {
-                const newCol = new Collection({ 
-                  name, 
-                  handle: name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w\-]/g, '') || Date.now().toString()
-                });
-                await newCol.save();
-                collectionMap[normName] = newCol._id;
-                currentProduct.collectionIds.push(newCol._id);
-              } catch (e) {
-                console.error('Failed to auto-create collection:', name, e.message);
-              }
-            }
-          }
-        }
-        productsToSave.push(currentProduct);
-      }
-
-      // 2. Extract Variant from CURRENT row
-      if (currentProduct) {
-        const combination = {};
-        let hasVariantInfo = false;
-
-        for (let i = 1; i <= 3; i++) {
-          const optName = row[`option${i} name`] ? row[`option${i} name`].trim() : '';
-          const optValue = row[`option${i} value`] ? row[`option${i} value`].trim() : '';
-
-          if (optName && optValue) {
-            hasVariantInfo = true;
-            combination[optName] = optValue;
-
-            // Aggregated Options (for UI selection)
-            let group = currentProduct.options.find(g => g.name === optName);
-            if (!group) {
-              group = { name: optName, values: [] };
-              currentProduct.options.push(group);
-            }
-            if (!group.values.find(v => v.label === optValue)) {
-              group.values.push({ label: optValue, price: 0 });
-            }
-          }
-        }
-
-        // Only add to variants if it's a variable product row
-        if (hasVariantInfo) {
-          const variantPrice = cleanPrice(row['p-price']);
-          const variantSalePrice = row['p-sale-price'] ? cleanPrice(row['p-sale-price']) : null;
-          
-          const variantData = {
-            combination,
-            price: variantPrice || currentProduct.basePrice,
-            salePrice: variantSalePrice !== null ? variantSalePrice : currentProduct.salePrice,
-            quantity: (row['quantity'] === 'Available' || !row['quantity']) ? null : (parseInt(row['quantity']) || 0),
-            active: true,
-            imageUrl: ''
-          };
-
-          // If the row has specific images, use the first one for this variant
-          const rowImages = row['images'];
-          if (rowImages) {
-            const imgs = rowImages.split(/\s+/).filter(url => url.startsWith('http'));
-            if (imgs.length > 0) variantData.imageUrl = imgs[0];
-          }
-
-          currentProduct.variants.push(variantData);
-        }
-      }
-    }
-
-    // 3. Persist to DB
-    let index = 0;
-    const initialSortOrder = (deleteAll === 'true') ? 0 : await Product.countDocuments();
-
-    for (const p of productsToSave) {
-      p.sortOrder = initialSortOrder + index++;
-      
-      const saved = await Product.findOneAndUpdate(
-        { name: p.name },
-        p,
-        { upsert: true, new: true, runValidators: true }
-      ).lean();
-
-      if (saved) {
-        await updateStorefrontCache(saved._id, optimizeProductData(saved));
-      }
-    }
-
-    try { fs.unlinkSync(req.file.path); } catch(e) {}
+    try { fs.unlinkSync(req.file.path); } catch (e) {}
     if (createCollections === 'true') {
       try { require('./collectionRoutes').clearCache(); } catch (e) {}
     }
 
-    res.json({ message: `تم استيراد ${productsToSave.length} منتج بنجاح`, count: productsToSave.length });
+    res.json({ message: `تم استيراد ${count} منتج بنجاح`, count });
   } catch (err) {
     console.error('Import Error:', err);
     if (req.file) {
-      try { fs.unlinkSync(req.file.path); } catch(e) {}
+      try { fs.unlinkSync(req.file.path); } catch (e) {}
     }
     res.status(500).json({ error: 'فشل استيراد المنتجات: ' + err.message });
   }
