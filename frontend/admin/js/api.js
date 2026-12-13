@@ -32,9 +32,7 @@
       const loginLogo = document.getElementById('login-brand-logo');
       if (loginLogo) loginLogo.innerHTML = `<img src="${cachedLogo || '/assets/logo.webp'}" onerror="this.onerror=null;this.src='/assets/logo.webp';" style="max-height:100%; max-width:150px; display:block; margin:0 auto;">`;
     }
-    if (cachedUrl) {
-      document.querySelectorAll('.admin-store-preview').forEach(a => a.href = cachedUrl);
-    }
+    document.querySelectorAll('.admin-store-preview').forEach(a => a.href = cachedUrl || 'https://sundura.pages.dev/');
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
@@ -534,7 +532,7 @@ window.showConfirmModal = function (title, message, type = 'danger') {
   });
 };
 
-// ── Shared helpers delegation (from ../js/shared-helpers.js) ─
+// ── Shared helpers delegation (from js/shared-helpers.js) ─
 api.optimizeImageUrl = window.optimizeImageUrl || function(url) { return url || ''; };
 
 // ── Mobile sidebar toggle (auto-init) ─────────────────

@@ -37,7 +37,7 @@ for (const f of jsFiles) {
   }
 }
 
-// 2. Verify API_URL_PLACEHOLDER integrity & shared-helpers load order
+// 2. Verify API_URL_PLACEHOLDER integrity, shared-helpers parity, self-contained admin, & load order
 for (const rel of ['frontend/js/api.js', 'frontend/admin/js/api.js']) {
   const full = path.join(repoRoot, rel);
   if (!fs.readFileSync(full, 'utf8').includes('API_URL_PLACEHOLDER')) {
@@ -45,17 +45,37 @@ for (const rel of ['frontend/js/api.js', 'frontend/admin/js/api.js']) {
   }
 }
 
+const storeHelpersPath = path.join(frontendDir, 'js', 'shared-helpers.js');
+const adminHelpersPath = path.join(frontendDir, 'admin', 'js', 'shared-helpers.js');
+if (!fs.existsSync(adminHelpersPath)) {
+  errors.push('Missing frontend/admin/js/shared-helpers.js (admin deploys standalone from frontend/admin/)');
+} else {
+  const storeNorm = fs.readFileSync(storeHelpersPath, 'utf8').replace(/\r\n/g, '\n');
+  const adminNorm = fs.readFileSync(adminHelpersPath, 'utf8').replace(/\r\n/g, '\n');
+  if (storeNorm !== adminNorm) {
+    errors.push('frontend/admin/js/shared-helpers.js has drifted from frontend/js/shared-helpers.js — keep them identical');
+  }
+}
+
 const htmlFiles = walk(frontendDir, '.html');
 for (const f of htmlFiles) {
   const html = fs.readFileSync(f, 'utf8');
+  const rel = path.relative(repoRoot, f);
+  const isAdmin = f.startsWith(path.join(frontendDir, 'admin') + path.sep);
   if (html.includes('api-v2.js') || html.includes('auth-v2.js')) {
-    errors.push(`Legacy -v2 script reference in ${path.relative(repoRoot, f)}`);
+    errors.push(`Legacy -v2 script reference in ${rel}`);
+  }
+  if (isAdmin && /(?:src|href)=["']\.\.\//.test(html)) {
+    errors.push(`Admin HTML references parent directory outside frontend/admin/: ${rel}`);
+  }
+  if (!isAdmin && /(?:src|href)=["'](?:\.\.\/)?\/?admin\//.test(html)) {
+    errors.push(`Storefront HTML references admin directory: ${rel}`);
   }
   const apiIdx = html.search(/<script[^>]+src="[^"]*api\.js[^"]*"[^>]*>/);
   if (apiIdx !== -1) {
     const shIdx = html.search(/<script[^>]+src="[^"]*shared-helpers\.js[^"]*"[^>]*>/);
     if (shIdx === -1 || shIdx >= apiIdx) {
-      errors.push(`shared-helpers.js must load before api.js in ${path.relative(repoRoot, f)}`);
+      errors.push(`shared-helpers.js must load before api.js in ${rel}`);
     }
   }
 }
