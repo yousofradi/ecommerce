@@ -1,0 +1,69 @@
+/**
+ * Zero-dependency syntax & static sanity linter for backend and frontend JS/HTML.
+ * Run via: npm run lint (from backend/)
+ */
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const repoRoot = path.resolve(__dirname, '..', '..');
+const backendDir = path.join(repoRoot, 'backend');
+const frontendDir = path.join(repoRoot, 'frontend');
+
+function walk(dir, ext, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.git') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, ext, out);
+    else if (entry.name.endsWith(ext)) out.push(full);
+  }
+  return out;
+}
+
+const errors = [];
+
+// 1. JS syntax check across backend + frontend
+const jsFiles = [...walk(backendDir, '.js'), ...walk(frontendDir, '.js')];
+for (const f of jsFiles) {
+  try {
+    execFileSync(process.execPath, ['-c', f], { stdio: 'pipe' });
+  } catch (err) {
+    errors.push(`Syntax error in ${path.relative(repoRoot, f)}: ${err.stderr?.toString().trim() || err.message}`);
+  }
+
+  const content = fs.readFileSync(f, 'utf8');
+  if (/^\s*debugger\s*;?\s*$/m.test(content)) {
+    errors.push(`Stray debugger statement in ${path.relative(repoRoot, f)}`);
+  }
+}
+
+// 2. Verify API_URL_PLACEHOLDER integrity & shared-helpers load order
+for (const rel of ['frontend/js/api.js', 'frontend/admin/js/api.js']) {
+  const full = path.join(repoRoot, rel);
+  if (!fs.readFileSync(full, 'utf8').includes('API_URL_PLACEHOLDER')) {
+    errors.push(`Missing API_URL_PLACEHOLDER in ${rel}`);
+  }
+}
+
+const htmlFiles = walk(frontendDir, '.html');
+for (const f of htmlFiles) {
+  const html = fs.readFileSync(f, 'utf8');
+  if (html.includes('api-v2.js') || html.includes('auth-v2.js')) {
+    errors.push(`Legacy -v2 script reference in ${path.relative(repoRoot, f)}`);
+  }
+  const apiIdx = html.search(/<script[^>]+src="[^"]*api\.js[^"]*"[^>]*>/);
+  if (apiIdx !== -1) {
+    const shIdx = html.search(/<script[^>]+src="[^"]*shared-helpers\.js[^"]*"[^>]*>/);
+    if (shIdx === -1 || shIdx >= apiIdx) {
+      errors.push(`shared-helpers.js must load before api.js in ${path.relative(repoRoot, f)}`);
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`Lint FAILED (${errors.length} issue(s)):`);
+  for (const e of errors) console.error(' -', e);
+  process.exit(1);
+}
+
+console.log(`Lint PASSED: ${jsFiles.length} JS files syntax-checked, ${htmlFiles.length} HTML pages verified.`);
