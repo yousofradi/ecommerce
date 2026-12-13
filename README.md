@@ -74,6 +74,16 @@ npm run lint   # Syntax-checks all backend + frontend JS files, verifies API_URL
 npm test       # Loads all 16 route modules, verifies route counts, and runs service + shared-helper smoke tests
 ```
 
+### Legacy Data Audit (Read-Only)
+
+Before merging optional cleanup branches (removing legacy Bosta schema fields, `/assets/collections/*.webp`, or Cloudinary fallback), run the read-only audit script against your target database:
+
+```bash
+DB_URI="mongodb+srv://..." node backend/scripts-tools/check-legacy-data.js
+```
+
+It prints JSON counts for legacy Bosta order/shipping fields, `settings.shipping_options` carriers, `bosta_config`, `/assets/collections` references, and which R2/Cloudinary env vars are set (boolean presence only — never prints credentials).
+
 ## Environment Variables (`backend/`)
 
 | Variable | Required | Description |
