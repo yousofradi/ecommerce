@@ -24,19 +24,23 @@ ecommerce/
 │   ├── server.js              # Express entry point
 │   └── package.json
 ├── frontend/
-│   ├── admin/                 # Admin dashboard (20 HTML pages + unified js/api.js & js/auth.js)
-│   ├── assets/                # Static brand assets (logo, icons, OG image)
-│   ├── css/                   # Storefront & admin stylesheets
+│   ├── admin/                 # Standalone Admin Pages project (root for sundura-admin.pages.dev)
+│   │   ├── _headers           # Admin security & cache headers
+│   │   ├── assets/            # Admin self-contained logo.webp
+│   │   ├── js/shared-helpers.js # Byte-identical copy of storefront shared-helpers.js (enforced by lint)
+│   │   └── *.html             # 20 admin pages
+│   ├── assets/                # Storefront static brand assets (logo, icons, OG image)
+│   ├── css/                   # Storefront stylesheets
 │   ├── js/
 │   │   ├── shared-helpers.js  # Shared SUNDURA_CONFIG, formatPrice(), optimizeImageUrl() (loaded before api.js)
 │   │   ├── api.js             # Storefront API client
 │   │   └── ...                # Cart, checkout, product, collection scripts
-│   ├── _headers               # Cloudflare Pages security & cache headers
-│   ├── _redirects             # Cloudflare Pages clean URL rewrites (/product/*, /collection/*)
+│   ├── _headers               # Storefront Cloudflare Pages security & cache headers
+│   ├── _redirects             # Storefront Cloudflare Pages clean URL rewrites (/product/*, /collection/*)
 │   └── *.html                 # 9 storefront pages
 ├── archive/                   # Archived one-off scripts & retired migrate-cloudinary route
 ├── data/                      # Reference data (Shipment.txt for shipping seed)
-├── admin-android-app/         # Android WebView wrapper pointing to https://sundura.pages.dev/admin/
+├── admin-android-app/         # Android WebView wrapper pointing to https://sundura-admin.pages.dev/
 └── render.yaml                # Render Blueprint configuration
 ```
 
@@ -136,14 +140,21 @@ Evaluated in `backend/utils/r2.js`, `backend/utils/cloudinary.js`, `backend/rout
 - **Health Check:** `GET /api/health`
 - **Env Vars:** Set `DB_URI`, `ADMIN_API_KEY`, `REDIS_URL`, `NODE_ENV=production`, R2/Cloudinary credentials, and invoice API keys in Render Dashboard.
 
-### Frontend (Cloudflare Pages — `https://sundura.pages.dev`)
-- **Root Directory / Output:** `frontend`
-- **Build Command:** Replace `API_URL_PLACEHOLDER` in `api*.js` with your backend API base URL:
-  ```bash
-  find . -name "api*.js" -exec sed -i "s|API_URL_PLACEHOLDER|${API_URL}|g" {} +
-  ```
-  - Matches `frontend/js/api.js` and `frontend/admin/js/api.js`.
-  - `frontend/js/shared-helpers.js` is intentionally unaffected and loads before `api.js` on all 29 HTML pages.
-- Security/cache headers and SPA/clean-URL rewrites are configured via `frontend/_headers` and `frontend/_redirects`.
+### Frontend (Two Independent Cloudflare Pages Projects)
 
-*(Note: `render.yaml` also contains a legacy Render static site blueprint entry with the same `sed` build command; live frontend hosting uses Cloudflare Pages.)*
+Storefront and Admin are deployed as **two separate Cloudflare Pages projects** (`sundura.pages.dev/admin/` is **not** a production path):
+
+1. **Storefront (`https://sundura.pages.dev`)**
+   - **Root / Output Directory:** `frontend/`
+   - **Build Command:** `find . -name "api*.js" -exec sed -i "s|API_URL_PLACEHOLDER|${API_URL}|g" {} +`
+   - **Env Vars:** `API_URL` (Production → prod Render API; Preview → staging Render API)
+   - **Headers/Redirects:** `frontend/_headers` and `frontend/_redirects`
+2. **Admin (`https://sundura-admin.pages.dev`)**
+   - **Root / Output Directory:** `frontend/admin/` (100% self-contained; includes `js/shared-helpers.js`, `assets/logo.webp`, and `_headers`)
+   - **Build Command:** `find . -name "api*.js" -exec sed -i "s|API_URL_PLACEHOLDER|${API_URL}|g" {} +`
+   - **Env Vars:** `API_URL` (Production → prod Render API; Preview → staging Render API)
+   - **Headers:** `frontend/admin/_headers`
+
+**Backend CORS origins:** `backend/server.js` currently reflects the request origin (`origin: true`). If restricted to an allowlist, allow `https://sundura.pages.dev`, `https://sundura-admin.pages.dev`, `https://*.sundura.pages.dev`, and `https://*.sundura-admin.pages.dev`.
+
+*(Note: `render.yaml` also contains a legacy Render static site blueprint entry; live frontend hosting uses the two Cloudflare Pages projects above.)*

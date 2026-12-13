@@ -4,17 +4,32 @@ Complete every section below before merging `refactor/cleanup` into `main`.
 
 ---
 
-## 1. Cloudflare Pages (Frontend — `sundura.pages.dev`)
+## 1. Cloudflare Pages — TWO Separate Projects
 
-- [ ] Open **Cloudflare Dashboard → Workers & Pages → `sundura` → Settings → Builds & deployments**.
-- [ ] Confirm **Build command** replaces `API_URL_PLACEHOLDER` across `api*.js`:
+Storefront (`sundura.pages.dev`) and Admin (`sundura-admin.pages.dev`) are deployed as **two independent Cloudflare Pages projects**. Verify **both** in Cloudflare Dashboard → Workers & Pages:
+
+### A. Storefront Project (`sundura` → `https://sundura.pages.dev`)
+- [ ] **Root / Build output directory:** `frontend` (contains `_headers`, `_redirects`, `js/shared-helpers.js`, `js/api.js`).
+- [ ] **Build command:**
   ```bash
   find . -name "api*.js" -exec sed -i "s|API_URL_PLACEHOLDER|${API_URL}|g" {} +
   ```
-- [ ] Confirm **Environment variables**:
-  - **Production**: `API_URL` is set to the production Render backend URL (`https://<prod-backend>.onrender.com/api`).
-  - **Preview**: `API_URL` is set to the **staging** Render backend URL (see [STAGING.md](./STAGING.md)) so preview checkouts never hit production.
-- [ ] Confirm **Build output directory** is `frontend` (or `./` if Root directory is `frontend`), containing `_headers` and `_redirects`.
+- [ ] **Environment variables:**
+  - **Production:** `API_URL` = production Render API (`https://<prod-backend>.onrender.com/api`).
+  - **Preview:** `API_URL` = staging Render API (see [STAGING.md](./STAGING.md)).
+
+### B. Admin Project (`sundura-admin` → `https://sundura-admin.pages.dev`)
+- [ ] **Root / Build output directory:** `frontend/admin` (self-contained; contains its own `_headers`, `assets/logo.webp`, `js/shared-helpers.js`, `js/api.js`).
+- [ ] **Build command:**
+  ```bash
+  find . -name "api*.js" -exec sed -i "s|API_URL_PLACEHOLDER|${API_URL}|g" {} +
+  ```
+- [ ] **Environment variables:**
+  - **Production:** `API_URL` = production Render API (`https://<prod-backend>.onrender.com/api`).
+  - **Preview:** `API_URL` = staging Render API (do **not** leave Preview `API_URL` pointing to production!).
+
+### C. Backend CORS Origins
+- [ ] Confirm backend CORS allows all four origins (`backend/server.js` currently uses `origin: true`; if restricted to an allowlist, it must include `https://sundura.pages.dev`, `https://sundura-admin.pages.dev`, `https://*.sundura.pages.dev`, and `https://*.sundura-admin.pages.dev`).
 
 ---
 
@@ -98,10 +113,7 @@ git push origin main
 Run immediately after both Render and Cloudflare Pages finish deploying `main`:
 
 - [ ] `GET /api/health` returns `200 OK`; `/api/seed/test` and `/api/seed/migrate-cloudinary` return `404`.
-- [ ] Storefront `/` loads with products, collections, images, prices (`ج.م`), and `0` console errors.
-- [ ] Product detail page (`/product/...`) loads options, variant pricing, and Add-to-Cart.
-- [ ] `/checkout.html` loads governorates, calculates shipping fee & promotions, and shows payment methods.
-- [ ] `/admin/login.html` logs in and redirects to `/admin/index.html` with KPIs loaded.
-- [ ] `/admin/orders.html` & `/admin/order-details.html` load existing orders cleanly; invoice preview renders.
-- [ ] `/admin/products.html` loads product list & thumbnails cleanly.
-- [ ] `/admin/shipment.html` displays Egypt Post (no Bosta) and `/admin/settings.html` DB backup downloads valid JSON.
+- [ ] **Storefront (`https://sundura.pages.dev`)**: `/` loads with products, collections, images, prices (`ج.م`), and `0` console errors; `/product/...` and `/checkout` work cleanly.
+- [ ] **Admin (`https://sundura-admin.pages.dev`)**: `/login` logs in → redirects to `/` with KPIs loaded and `0` console errors (`js/shared-helpers.js` served as `application/javascript`).
+- [ ] **Admin Orders & Invoices**: `/orders` & `/order-details` load existing orders cleanly; invoice preview renders.
+- [ ] **Admin Products, Shipment & Settings**: `/products` loads thumbnails cleanly; `/shipment` displays Egypt Post (no Bosta); `/settings` DB backup downloads valid JSON; "View Store" link opens `https://sundura.pages.dev/`.
