@@ -30,8 +30,8 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setUseWideViewPort(true);   // Fits viewport to layout size
         webSettings.setLoadWithOverviewMode(true);
 
-        // Load the Admin dashboard URL (served from frontend/admin/index.html on Cloudflare Pages)
-        myWebView.loadUrl("https://sundura.pages.dev/admin/");
+        // Load the Admin dashboard URL (standalone Cloudflare Pages project for frontend/admin/)
+        myWebView.loadUrl("https://sundura-admin.pages.dev/");
 
         // Handle native back presses to navigate backwards inside the WebView
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
