@@ -124,7 +124,10 @@ Evaluated in `backend/utils/r2.js`, `backend/utils/cloudinary.js`, `backend/rout
 | **sundura-invoice-api** (`sundura-invoice-api.onrender.com/api/render`) | Automated WhatsApp `order.paid` invoice image attachment | `backend/services/whatsappNotificationService.js` | *(none)* |
 | **Native HTML print** | Browser preview & printing (`GET /api/orders/:orderId/invoice`, `GET /api/orders/bulk/invoice-html`) | `backend/services/invoiceExportService.js` | *(none)* |
 
-## Deployment
+## Deployment & Operations Guides
+
+- **Staging & Preview Setup:** [docs/STAGING.md](docs/STAGING.md) (isolated Render staging backend, Cloudflare Preview `API_URL`, safe DB anonymization, and preview test checklist)
+- **Pre-Merge & Security Checklist:** [docs/PRE_MERGE_CHECKLIST.md](docs/PRE_MERGE_CHECKLIST.md) (Cloudflare/Render verification, secrets rotation guide, rollback tag & `--no-ff` merge commands, post-deploy smoke test)
 
 ### Backend (Render Web Service)
 - **Root Directory:** `backend`
