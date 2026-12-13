@@ -3,8 +3,6 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const cloudinaryPackage = require('cloudinary');
-const CloudinaryStorage = require('multer-storage-cloudinary');
 const adminAuth = require('../middleware/adminAuth');
 const { isR2Configured, uploadToR2, isR2Url } = require('../utils/r2');
 const Product = require('../models/Product');
@@ -16,10 +14,11 @@ const GiftCollection = require('../models/GiftCollection');
 
 // ── Storage Configuration ────────────────────────────────
 
-// Check for Cloudinary credentials
-const isCloudinaryConfigured = process.env.CLOUDINARY_CLOUD_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET;
+if (process.env.NODE_ENV === 'production' && !isR2Configured) {
+  throw new Error(
+    'FATAL: Cloudflare R2 is required in production. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME.'
+  );
+}
 
 let storage;
 
@@ -27,28 +26,8 @@ if (isR2Configured) {
   // If R2 is configured, we use memory storage so sharp can process the buffer
   storage = multer.memoryStorage();
   console.log('✅ Upload: Using Cloudflare R2 storage (MemoryBuffer -> Sharp -> R2)');
-} else if (isCloudinaryConfigured) {
-  // Cloudinary Storage (Persistent)
-  cloudinaryPackage.v2.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-  });
-
-  storage = new CloudinaryStorage({
-    cloudinary: cloudinaryPackage,
-    params: {
-      folder: 'ecommerce-uploads',
-      format: 'webp',
-      transformation: [
-        { width: 800, crop: 'limit' },
-        { quality: 'auto:good' }
-      ]
-    }
-  });
-  console.log('✅ Upload: Using Cloudinary storage with pre-compression');
 } else {
-  // Local Disk Storage (Fallback - NOT persistent on ephemeral platforms)
+  // Local Disk Storage (Development fallback only — blocked in production above)
   const uploadDir = path.join(__dirname, '../uploads');
   if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
@@ -61,7 +40,7 @@ if (isR2Configured) {
       cb(null, uniqueSuffix + path.extname(file.originalname));
     }
   });
-  console.log('⚠️ Upload: Cloudinary and R2 not configured, using local disk storage');
+  console.log('⚠️ Upload: R2 not configured, using local disk storage (non-production only)');
 }
 
 const upload = multer({
@@ -87,21 +66,11 @@ router.post('/', adminAuth, upload.single('image'), async (req, res) => {
       imageUrl = await uploadToR2(req.file.buffer, req.file.originalname, folder, prefix);
       filename = path.basename(imageUrl);
     } else {
-      imageUrl = req.file.path || req.file.secure_url || req.file.url;
-      filename = req.file.filename || req.file.public_id;
-
-      if (isCloudinaryConfigured) {
-        const { optimizeCloudinaryUrl } = require('../utils/cloudinary');
-        if (typeof imageUrl === 'string') {
-          imageUrl = imageUrl.replace(/\.(png|jpe?g|gif)$/i, '.webp');
-          imageUrl = optimizeCloudinaryUrl(imageUrl);
-        }
-      } else {
-        const host = req.get('host');
-        const protocol = (req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0];
-        const finalProtocol = (host.includes('render.com') || host.includes('onrender.com')) ? 'https' : protocol;
-        imageUrl = `${finalProtocol}://${host}/uploads/${req.file.filename}`;
-      }
+      filename = req.file.filename;
+      const host = req.get('host');
+      const protocol = (req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0];
+      const finalProtocol = (host.includes('render.com') || host.includes('onrender.com')) ? 'https' : protocol;
+      imageUrl = `${finalProtocol}://${host}/uploads/${req.file.filename}`;
     }
 
     res.json({ url: imageUrl, filename });
@@ -126,21 +95,11 @@ router.post('/public', upload.single('image'), async (req, res) => {
       imageUrl = await uploadToR2(req.file.buffer, req.file.originalname, folder, prefix);
       filename = path.basename(imageUrl);
     } else {
-      imageUrl = req.file.path || req.file.secure_url || req.file.url;
-      filename = req.file.filename || req.file.public_id;
-
-      if (isCloudinaryConfigured) {
-        const { optimizeCloudinaryUrl } = require('../utils/cloudinary');
-        if (typeof imageUrl === 'string') {
-          imageUrl = imageUrl.replace(/\.(png|jpe?g|gif)$/i, '.webp');
-          imageUrl = optimizeCloudinaryUrl(imageUrl);
-        }
-      } else {
-        const host = req.get('host');
-        const protocol = (req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0];
-        const finalProtocol = (host.includes('render.com') || host.includes('onrender.com')) ? 'https' : protocol;
-        imageUrl = `${finalProtocol}://${host}/uploads/${req.file.filename}`;
-      }
+      filename = req.file.filename;
+      const host = req.get('host');
+      const protocol = (req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0];
+      const finalProtocol = (host.includes('render.com') || host.includes('onrender.com')) ? 'https' : protocol;
+      imageUrl = `${finalProtocol}://${host}/uploads/${req.file.filename}`;
     }
 
     res.json({ url: imageUrl, filename });

@@ -6,21 +6,10 @@ const multer = require('multer');
 const fs = require('fs');
 
 const upload = multer({ dest: 'uploads/' });
-const { optimizeCloudinaryUrl } = require('../utils/cloudinary');
 const { processDriveImages, importProductsFromCsv } = require('../services/productImportService');
 
-// Helper to optimize product images for delivery
+// Helper passthrough (R2 images are pre-optimized WebP on upload)
 function optimizeProductData(p) {
-  if (!p) return p;
-  if (p.imageUrl) p.imageUrl = optimizeCloudinaryUrl(p.imageUrl);
-  if (Array.isArray(p.images)) {
-    p.images = p.images.map(img => optimizeCloudinaryUrl(img));
-  }
-  if (Array.isArray(p.variants)) {
-    p.variants.forEach(v => {
-      if (v.imageUrl) v.imageUrl = optimizeCloudinaryUrl(v.imageUrl);
-    });
-  }
   return p;
 }
 

@@ -6,30 +6,35 @@ const fs = require('fs');
 const csv = require('csv-parser');
 const Product = require('../models/Product');
 const Collection = require('../models/Collection');
-const { uploadToCloudinary, isDriveUrl } = require('../utils/cloudinary');
 const { isR2Configured, uploadToR2 } = require('../utils/r2');
+
+function isDriveUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  return url.includes('drive.google.com') || url.includes('googleusercontent.com');
+}
 
 async function processDriveUrlToStorage(url, prefix = 'product') {
   if (!isDriveUrl(url)) return url;
 
-  if (isR2Configured) {
-    try {
-      const fileIdMatch = url.match(/[-\w]{25,}/);
-      const fileId = fileIdMatch ? fileIdMatch[0] : null;
-      if (!fileId) return await uploadToCloudinary(url);
+  if (!isR2Configured) {
+    console.warn('⚠️ R2 not configured; keeping original Drive image URL');
+    return url;
+  }
 
-      const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
-      const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status} downloading Google Drive image`);
-      const buffer = Buffer.from(await response.arrayBuffer());
+  try {
+    const fileIdMatch = url.match(/[-\w]{25,}/);
+    const fileId = fileIdMatch ? fileIdMatch[0] : null;
+    if (!fileId) return url;
 
-      return await uploadToR2(buffer, `drive-${fileId}.jpg`, 'sundurashop', prefix);
-    } catch (err) {
-      console.error('Failed to upload drive image to R2, falling back to Cloudinary:', err.message);
-      return await uploadToCloudinary(url);
-    }
-  } else {
-    return await uploadToCloudinary(url);
+    const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
+    const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status} downloading Google Drive image`);
+    const buffer = Buffer.from(await response.arrayBuffer());
+
+    return await uploadToR2(buffer, `drive-${fileId}.jpg`, 'sundurashop', prefix);
+  } catch (err) {
+    console.error('Failed to upload drive image to R2:', err.message);
+    return url;
   }
 }
 
