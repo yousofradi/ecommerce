@@ -5,7 +5,6 @@ const path = require('path');
 const Product = require('../models/Product');
 const Collection = require('../models/Collection');
 const Shipping = require('../models/Shipping');
-const Setting = require('../models/Setting');
 const adminAuth = require('../middleware/adminAuth');
 
 // POST /api/seed/collections — replaces existing collections with predefined list

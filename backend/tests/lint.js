@@ -66,4 +66,22 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Lint PASSED: ${jsFiles.length} JS files syntax-checked, ${htmlFiles.length} HTML pages verified.`);
+// 3. Run ESLint across backend/ and frontend/
+const eslintBin = path.join(backendDir, 'node_modules', 'eslint', 'bin', 'eslint.js');
+if (fs.existsSync(eslintBin)) {
+  try {
+    const out = execFileSync(process.execPath, [eslintBin, 'backend', 'frontend'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    if (out && out.trim()) console.log(out.trim());
+  } catch (err) {
+    console.error('ESLint FAILED:');
+    if (err.stdout) console.error(err.stdout.toString());
+    if (err.stderr) console.error(err.stderr.toString());
+    process.exit(1);
+  }
+}
+
+console.log(`Lint PASSED: ${jsFiles.length} JS files syntax-checked & ESLint-clean, ${htmlFiles.length} HTML pages verified.`);

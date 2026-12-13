@@ -5,7 +5,7 @@ const orderQueue = new Queue('orderQueue', {
     connection: redis 
 });
 
-const worker = new Worker('orderQueue', async (job) => {
+new Worker('orderQueue', async (job) => {
     const Order = require('../models/Order');
     const sendWebhook = require('./webhook');
     

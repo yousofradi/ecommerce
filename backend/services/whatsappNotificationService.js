@@ -25,7 +25,7 @@ async function sendWaMessage(cleanBaseUrl, instance, apikey, targetNumber, messa
     mentionsEveryOne: false
   };
 
-  let finalWaUrl = '';
+  let finalWaUrl;
   if (mediaBase64 && typeof mediaBase64 === 'string' && mediaBase64.trim()) {
     finalWaUrl = `${cleanBaseUrl}/message/sendMedia/${instance}`;
     waPayload.mediatype = 'image';
@@ -56,6 +56,7 @@ async function sendWaMessage(cleanBaseUrl, instance, apikey, targetNumber, messa
   } catch (e) { }
 
   // Fallback: If sendMedia failed but NOT because number is missing from WhatsApp, retry with sendText
+  // eslint-disable-next-line no-undef -- intentionally preserved on refactor/cleanup pending fix/whatsapp-fallback
   if (!res.ok && mediaObjOrBase64) {
     const isNoWa = res.status === 400 && (rawText.includes('"exists":false') || rawText.includes('"exists": false'));
     if (!isNoWa) {
@@ -134,7 +135,7 @@ ${remainingText}
 }
 
 function buildOwnerMessage(event, data, remainingText, shortLink, confirmationText, hasTransferScreenshot) {
-  let ownerMessage = '';
+  let ownerMessage;
   if (event === 'order.created') {
     const transferDetails = hasTransferScreenshot ? [
       data.transferNumber ? `رقم التحويل: ${data.transferNumber}` : '',

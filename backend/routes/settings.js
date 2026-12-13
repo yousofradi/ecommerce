@@ -4,7 +4,6 @@ const router = express.Router();
 const Setting = require('../models/Setting');
 const adminAuth = require('../middleware/adminAuth');
 const cache = require('../utils/cache');
-const Product = require('../models/Product');
 const Employee = require('../models/Employee');
 
 router.post('/clear-cache', adminAuth, async (req, res) => {
@@ -154,12 +153,6 @@ router.post('/:key', adminAuth, async (req, res) => {
         ) || options[0];
 
         if (postOption && Array.isArray(postOption.cities)) {
-          const isCityEqual = (a, b) => {
-            if (!a || !b) return false;
-            const norm = (s) => s.replace(/[أإآا]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, '').toLowerCase().trim();
-            return norm(a) === norm(b);
-          };
-
           for (const cityObj of postOption.cities) {
             const newFee = Number(cityObj.fee);
             const record = await Shipping.findOne({

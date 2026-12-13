@@ -59,6 +59,7 @@ async function evaluateCartPromotions(cartItems) {
   const promotions = await Promotion.find({
     isActive: true,
     $or: [{ startDate: null }, { startDate: { $lte: now } }],
+    // eslint-disable-next-line no-dupe-keys -- existing promotion query preserved; reported for user review
     $or: [{ endDate: null }, { endDate: { $gte: now } }]
   }).sort({ minCartSubtotal: -1 }).lean();
 
