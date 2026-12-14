@@ -89,7 +89,11 @@ app.get('/', (req, res) => {
 
 // ── Health check ────────────────────────────────────────
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    commit: process.env.RENDER_GIT_COMMIT || 'unknown',
+    timestamp: new Date().toISOString()
+  });
 });
 
 // ── 404 handler ─────────────────────────────────────────
