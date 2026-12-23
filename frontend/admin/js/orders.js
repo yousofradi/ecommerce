@@ -787,7 +787,7 @@ window.shipOrders = async function () {
       }
 
       const secondPhone = o.customer.secondPhone ? convertArabicDigitsToEnglish(o.customer.secondPhone) : '';
-      const note = `تسليم بدون بطاقة - برجاء معامله المنتج برفق قابل للكسر- في حالة عدم رد العميل، يُرجى إرسال رساله له  واتساب والتواصل معي قبل إرجاع الشحنة، لان العميل دافع مقدم 50% على الأقل.${secondPhone ? ' | ت: ' + secondPhone : ''}`;
+      const note = `تسليم بدون بطاقة و في حالة عدم رد العميل يرجى إرسال رساله له واتساب والتواصل معي قبل إرجاع الشحنة لان العميل دافع مقدم 50%على الأقل${secondPhone ? ' | ت: ' + secondPhone : ''}`;
       const govEn = cityMap[o.customer.government] || o.customer.government;
 
       const orderDate = o.paidAt ? new Date(o.paidAt) : (o.createdAt ? new Date(o.createdAt) : new Date());
