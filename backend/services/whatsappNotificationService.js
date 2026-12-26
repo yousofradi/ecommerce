@@ -122,6 +122,15 @@ ${settings.paymentNotes || ''}
 شكراً لثقتك بنا ♡`;
   }
 
+  if (event === 'order.cancelled') {
+    return `مرحباً ${data.customer.name}
+
+تم إلغاء طلبك رقم: ${data.orderId}
+إجمالي الطلب: ${data.totalPrice} EGP${Number(data.paidAmount) > 0 ? `\nالمبلغ المدفوع: ${data.paidAmount} EGP` : ''}
+
+إذا كان لديك أي استفسار تواصل معنا في أي وقت.`;
+  }
+
   return `شكراً لشرائك من متجر ${brandName} ♡
 
 رقم الأوردر : ${data.orderId} 
@@ -156,6 +165,16 @@ ${shortLink}`;
 اسم العميل: ${data.customer.name}
 اجمالي الطلب: EGP ${data.totalPrice}
 ${remainingText}
+
+رابط واتساب للعميل:
+${shortLink}`;
+    if (confirmationText) ownerMessage += confirmationText;
+  } else if (event === 'order.cancelled') {
+    ownerMessage = `❌ تم إلغاء الطلب
+
+رقم الطلب: ${data.orderId}
+اسم العميل: ${data.customer.name}
+اجمالي الطلب: EGP ${data.totalPrice}${Number(data.paidAmount) > 0 ? `\nالمبلغ المدفوع: EGP ${data.paidAmount}` : ''}
 
 رابط واتساب للعميل:
 ${shortLink}`;
@@ -377,6 +396,8 @@ async function sendWhatsAppNotifications(event, data, customerDeliveryStatus, ha
         customerDeliveryStatus.phone = successPhone;
         if (event === 'order.paid') {
           customerDeliveryStatus.statusText = `✅ تم إرسال الفاتورة للعميل `;
+        } else if (event === 'order.cancelled') {
+          customerDeliveryStatus.statusText = `✅ تم إرسال إشعار إلغاء الطلب للعميل `;
         } else if (hasTransferScreenshot) {
           customerDeliveryStatus.statusText = `✅ تم إرسال رسالة جاري مراجعة الدفع للعميل `;
         } else {

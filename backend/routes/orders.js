@@ -402,12 +402,14 @@ router.post('/cancel/batch', adminAuth, async (req, res) => {
     const { orderIds } = req.body;
     if (!Array.isArray(orderIds)) return res.status(400).json({ error: 'orderIds must be an array' });
 
+    const newlyCancelledIds = [];
     for (const id of orderIds) {
       const order = await Order.findOne({ orderId: id });
       if (order && order.status !== 'cancelled') {
         for (const item of order.items) {
           await adjustStock(item.productId, item.selectedOptions, item.quantity);
         }
+        newlyCancelledIds.push(id);
       }
     }
 
@@ -415,18 +417,20 @@ router.post('/cancel/batch', adminAuth, async (req, res) => {
 
     res.json({ message: 'Orders cancelled successfully' });
 
-    (async () => {
-      for (const id of orderIds) {
-        try {
-          const order = await Order.findOne({ orderId: id });
-          if (order) {
-            await sendWebhook('order.cancelled', order.toObject());
+    if (newlyCancelledIds.length > 0) {
+      (async () => {
+        for (const id of newlyCancelledIds) {
+          try {
+            const order = await Order.findOne({ orderId: id });
+            if (order) {
+              await sendWebhook('order.cancelled', order.toObject());
+            }
+          } catch (whErr) {
+            console.error(`[Webhook] Cancel background fail for ${id}:`, whErr.message);
           }
-        } catch (whErr) {
-          console.error(`[Webhook] Cancel background fail for ${id}:`, whErr.message);
         }
-      }
-    })();
+      })();
+    }
   } catch (err) {
     res.status(500).json({ error: 'Failed to cancel orders' });
   }
@@ -476,6 +480,8 @@ router.post('/:orderId/cancel', adminAuth, async (req, res) => {
           console.error('[Webhook] Cancel background fail:', whErr.message);
         }
       })();
+    } else {
+      res.json({ message: 'Order already cancelled', order });
     }
   } catch (err) {
     res.status(500).json({ error: 'Failed to cancel order' });
@@ -689,6 +695,7 @@ router.put('/:orderId', adminAuth, async (req, res) => {
         try {
           const event = resolveNewOrderWebhookEvent(updatedOrder);
           const isNewlyPaid = !order.paid && updatedOrder.paid;
+          const isNewlyCancelled = order.status !== 'cancelled' && updatedOrder.status === 'cancelled';
 
           if (updates.forcePaymentWebhook) {
             await sendWebhook(event, updatedOrder.toObject());
@@ -697,7 +704,9 @@ router.put('/:orderId', adminAuth, async (req, res) => {
               await sendWebhook('order.updated', updatedOrder.toObject(), { webhookOnly: true });
             }
 
-            if (isNewlyPaid) {
+            if (isNewlyCancelled && !updates.skipWebhook) {
+              await sendWebhook('order.cancelled', updatedOrder.toObject());
+            } else if (isNewlyPaid) {
               await sendWebhook('order.paid', updatedOrder.toObject());
             }
           }

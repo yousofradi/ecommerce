@@ -13,7 +13,9 @@ async function sendWebhook(event, data, options = {}) {
     const hasTransferScreenshot = !!(data && data.transferScreenshot && typeof data.transferScreenshot === 'string' && data.transferScreenshot.trim());
     const messageLabel = (event === 'order.paid')
       ? 'الفاتورة'
-      : (hasTransferScreenshot ? 'رسالة التحويل' : 'تفاصيل الطلب');
+      : (event === 'order.cancelled'
+        ? 'إشعار إلغاء الطلب'
+        : (hasTransferScreenshot ? 'رسالة التحويل' : 'تفاصيل الطلب'));
 
     const customerDeliveryStatus = {
       attempted: false,

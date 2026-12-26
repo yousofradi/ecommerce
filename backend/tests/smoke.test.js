@@ -106,7 +106,7 @@ test('productImportService cleans prices and normalizes Arabic', () => {
 });
 
 test('whatsappNotificationService and httpWebhookService format payloads cleanly', () => {
-  const { formatWaNumber } = require('../services/whatsappNotificationService');
+  const { formatWaNumber, buildCustomerMessage, buildOwnerMessage } = require('../services/whatsappNotificationService');
   const { buildWebhookPayload } = require('../services/httpWebhookService');
   assert.equal(formatWaNumber('0100-123-4567'), '201001234567');
   const parsed = JSON.parse(buildWebhookPayload('order.created', {
@@ -115,11 +115,34 @@ test('whatsappNotificationService and httpWebhookService format payloads cleanly
     items: [{ name: 'Item', quantity: 2, finalPrice: 200, selectedOptions: [] }],
     shippingFee: 65,
     totalPrice: 265,
-    paidAmount: 0
+    paidAmount: 0,
+    status: 'pending'
   }, { attempted: false, sent: false, phone: '', label: 'تفاصيل الطلب', statusText: '' }));
   assert.equal(parsed.event, 'order.created');
   assert.equal(parsed.data['Order ID'], 'Order-1');
   assert.equal(parsed.data.subamount, 200);
+  assert.equal(parsed.data.status, 'pending');
+
+  const cancelled = JSON.parse(buildWebhookPayload('order.cancelled', {
+    orderId: 'Order-2',
+    customer: { name: 'Ali', phone: '01001234567', government: 'القاهرة' },
+    items: [{ name: 'Item', quantity: 1, finalPrice: 100, selectedOptions: [] }],
+    shippingFee: 65,
+    totalPrice: 165,
+    paidAmount: 100,
+    status: 'cancelled'
+  }, { attempted: false, sent: false, phone: '', label: 'إشعار إلغاء الطلب', statusText: '' }));
+  assert.equal(cancelled.event, 'order.cancelled');
+  assert.equal(cancelled.data.status, 'cancelled');
+  assert.equal(cancelled.data['paid amount'], 100);
+  assert.equal(cancelled.data['remaining amount'], 65);
+
+  const custCancelMsg = buildCustomerMessage('order.cancelled', { orderId: 'Order-2', customer: { name: 'Ali' }, totalPrice: 165, paidAmount: 100 }, {}, 'Sundura', '', false);
+  assert.ok(custCancelMsg.includes('تم إلغاء طلبك'));
+  assert.ok(!custCancelMsg.includes('شكراً لشرائك'));
+  const ownerCancelMsg = buildOwnerMessage('order.cancelled', { orderId: 'Order-2', customer: { name: 'Ali' }, totalPrice: 165, paidAmount: 100 }, '', 'https://short.link', '', false);
+  assert.ok(ownerCancelMsg.includes('تم إلغاء الطلب'));
+  assert.ok(ownerCancelMsg.includes('المبلغ المدفوع'));
 });
 
 test('frontend/js/shared-helpers.js exports formatPrice, optimizeImageUrl, and SUNDURA_CONFIG', () => {

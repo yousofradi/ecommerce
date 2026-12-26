@@ -124,6 +124,9 @@
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
                 <input type="checkbox" id="ev-updated" style="accent-color:var(--primary)"> order.updated
               </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="ev-cancelled" style="accent-color:var(--primary)"> order.cancelled
+              </label>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0">
@@ -176,6 +179,7 @@
       document.getElementById('ev-created').checked = true;
       document.getElementById('ev-paid').checked = false;
       document.getElementById('ev-updated').checked = false;
+      document.getElementById('ev-cancelled').checked = false;
       document.getElementById('w-active').checked = true;
       if (window.hideBar) window.hideBar();
     };
@@ -199,7 +203,7 @@
               <code style="font-size:0.8rem;background:var(--bg-body);padding:3px 8px;border-radius:4px">${w.url}</code>
               ${w.description ? `<div class="text-sm text-muted mt-8">${w.description}</div>` : ''}
             </td>
-            <td>${(w.events||[]).map(e=>`<span class="badge badge-info" style="margin:2px">${e}</span>`).join('')}</td>
+            <td>${(w.events||[]).map(e=>`<span class="badge ${e === 'order.cancelled' ? 'badge-danger' : 'badge-info'}" style="margin:2px">${e}</span>`).join('')}</td>
             <td>
               <span class="badge ${w.active ? 'badge-success' : 'badge-warning'}">
                 ${w.active ? 'مفعّل' : 'معطّل'}
@@ -225,7 +229,8 @@
       const events = [];
       if (document.getElementById('ev-created').checked) events.push('order.created');
       if (document.getElementById('ev-paid').checked)    events.push('order.paid');
-      if (document.getElementById('ev-updated').checked) events.push('order.updated');
+      if (document.getElementById('ev-updated').checked)   events.push('order.updated');
+      if (document.getElementById('ev-cancelled').checked) events.push('order.cancelled');
       const active = document.getElementById('w-active').checked;
 
       if (!url) return showToast('يرجى إدخال الرابط', 'error');

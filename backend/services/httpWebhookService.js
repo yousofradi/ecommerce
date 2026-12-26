@@ -29,6 +29,7 @@ function buildWebhookPayload(event, data, customerDeliveryStatus) {
     "total amount": data.totalPrice || 0,
     "paid amount": data.paidAmount || 0,
     "remaining amount": (data.totalPrice || 0) - (data.paidAmount || 0),
+    "status": data.status || "",
     "products": products,
     "Month": new Date().toLocaleString('en-US', { month: 'long' }),
     "month_number": new Date().getMonth() + 1,
