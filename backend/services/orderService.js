@@ -189,6 +189,38 @@ async function reconcileOrderItemStockDiff(oldItems, newItems) {
   }
 }
 
+function buildMonthlyOrdersQuery({ month, dateField = 'createdAt', includeArchived = true, includeCancelled = true }) {
+  const match = typeof month === 'string' && /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month.trim());
+  if (!match) {
+    const err = new Error('Invalid month format. Expected YYYY-MM');
+    err.status = 400;
+    throw err;
+  }
+
+  const year = Number(match[1]);
+  const monthIdx = Number(match[2]) - 1;
+  const field = dateField === 'paidAt' ? 'paidAt' : 'createdAt';
+  const start = new Date(Date.UTC(year, monthIdx, 1));
+  const end = new Date(Date.UTC(year, monthIdx + 1, 1));
+
+  const query = {
+    [field]: { $gte: start, $lt: end }
+  };
+
+  if (!includeArchived) {
+    query.archived = { $ne: true };
+  }
+  if (!includeCancelled) {
+    query.status = { $ne: 'cancelled' };
+  }
+
+  return { query, field, start, end, month: match[0] };
+}
+
+function resolveNewOrderWebhookEvent(order) {
+  return (Number(order && order.paidAmount) > 0) ? 'order.paid' : 'order.created';
+}
+
 module.exports = {
   convertArabicDigitsToEnglish,
   normalizeCustomerDigits,
@@ -196,5 +228,7 @@ module.exports = {
   resolveShippingFeeAndCarrier,
   buildOrderLookupQuery,
   buildOrderListQuery,
-  reconcileOrderItemStockDiff
+  buildMonthlyOrdersQuery,
+  reconcileOrderItemStockDiff,
+  resolveNewOrderWebhookEvent
 };

@@ -15,7 +15,9 @@ const {
   resolveShippingFeeAndCarrier,
   buildOrderLookupQuery,
   buildOrderListQuery,
-  reconcileOrderItemStockDiff
+  buildMonthlyOrdersQuery,
+  reconcileOrderItemStockDiff,
+  resolveNewOrderWebhookEvent
 } = require('../services/orderService');
 const {
   buildBulkInvoiceHtml,
@@ -284,6 +286,31 @@ router.get('/:orderId/invoice', adminAuth, async (req, res) => {
 });
 
 // ── Admin — List & Batch Operations ─────────────────────
+
+// GET /api/orders/export — fetch all orders for a selected month (YYYY-MM) for Excel export
+router.get('/export', adminAuth, async (req, res) => {
+  try {
+    const { month, dateField, includeArchived, includeCancelled } = req.query;
+    const { query, field } = buildMonthlyOrdersQuery({
+      month,
+      dateField,
+      includeArchived: includeArchived !== 'false',
+      includeCancelled: includeCancelled !== 'false'
+    });
+
+    const orders = await Order.find(query).sort({ [field]: 1 }).lean();
+    res.json({
+      month,
+      dateField: field,
+      count: orders.length,
+      orders
+    });
+  } catch (err) {
+    if (err.status === 400) return res.status(400).json({ error: err.message });
+    console.error('Export orders error:', err);
+    res.status(500).json({ error: 'Failed to export orders' });
+  }
+});
 
 // GET /api/orders — list all
 router.get('/', adminAuth, async (req, res) => {
@@ -660,7 +687,7 @@ router.put('/:orderId', adminAuth, async (req, res) => {
     if (updatedOrder) {
       (async () => {
         try {
-          const event = (updatedOrder.paidAmount > 0) ? 'order.paid' : 'order.created';
+          const event = resolveNewOrderWebhookEvent(updatedOrder);
           const isNewlyPaid = !order.paid && updatedOrder.paid;
 
           if (updates.forcePaymentWebhook) {

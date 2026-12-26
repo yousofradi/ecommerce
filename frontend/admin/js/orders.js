@@ -32,7 +32,7 @@ async function loadOrders() {
   try {
     const searchInput = document.getElementById('order-search');
     const query = searchInput ? searchInput.value.trim() : '';
-    
+
     const [ordersRes, globalSettings, adminSettings] = await Promise.all([
       api.getOrders(showingArchived, currentPage, currentLimit, currentFilter, query),
       settingsLoaded ? Promise.resolve(null) : api.getSetting('sundura_global_settings').catch(() => null),
@@ -41,7 +41,7 @@ async function loadOrders() {
 
     if (reqSeq !== ordersRequestSeq) return;
     if (!settingsLoaded) settingsLoaded = true;
-    
+
     // Support both paginated format and fallback flat format
     if (ordersRes && ordersRes.orders) {
       allOrdersData = ordersRes.orders;
@@ -54,7 +54,7 @@ async function loadOrders() {
       updatePaginationInfo(allOrdersData.length);
       updateFilterCounts(allOrdersData.length);
     }
-    
+
     // Use sundura_global_settings for paymentMethods and paymentNotes
     if (globalSettings) {
       paymentMethodsCache = globalSettings.paymentMethods || [];
@@ -64,7 +64,7 @@ async function loadOrders() {
       paymentMethodsCache = adminSettings.paymentMethods || [];
       paymentNotesCache = adminSettings.paymentNotes || '';
     }
-    
+
     renderOrders(allOrdersData);
   } catch (err) {
     if (reqSeq !== ordersRequestSeq) return;
@@ -83,10 +83,10 @@ async function loadOrdersSilently() {
   try {
     const searchInput = document.getElementById('order-search');
     const query = searchInput ? searchInput.value.trim() : '';
-    
+
     const ordersRes = await api.getOrders(showingArchived, currentPage, currentLimit, currentFilter, query);
     if (reqSeq !== ordersRequestSeq) return;
-    
+
     if (ordersRes && ordersRes.orders) {
       allOrdersData = ordersRes.orders;
       totalPages = ordersRes.totalPages || 1;
@@ -98,7 +98,7 @@ async function loadOrdersSilently() {
       updatePaginationInfo(allOrdersData.length);
       updateFilterCounts(allOrdersData.length);
     }
-    
+
     renderOrders(allOrdersData);
   } catch (err) {
     console.warn('Auto-refresh failed silently (network issue or server offline):', err.message || err);
@@ -157,14 +157,14 @@ function updatePaginationInfo(total) {
   }
 }
 
-window.changePage = function(delta) {
+window.changePage = function (delta) {
   const newPage = currentPage + delta;
   if (newPage < 1 || newPage > totalPages) return;
   currentPage = newPage;
   loadOrders();
 };
 
-window.goToPage = function(page) {
+window.goToPage = function (page) {
   currentPage = parseInt(page) || 1;
   loadOrders();
 };
@@ -182,7 +182,7 @@ function syncLimitUI() {
   });
 }
 
-window.toggleOrdersLimitMenu = function(event) {
+window.toggleOrdersLimitMenu = function (event) {
   if (event) event.stopPropagation();
   const menu = document.getElementById('orders-limit-menu');
   const arrow = document.getElementById('orders-limit-arrow');
@@ -197,12 +197,12 @@ window.toggleOrdersLimitMenu = function(event) {
   }
 };
 
-window.setOrdersLimit = function(limit) {
+window.setOrdersLimit = function (limit) {
   limit = parseInt(limit) || 50;
   currentLimit = [50, 150, 250, 350].includes(limit) ? limit : 50;
   try {
     localStorage.setItem('admin_orders_limit', limit);
-  } catch (e) {}
+  } catch (e) { }
   syncLimitUI();
 
   const menu = document.getElementById('orders-limit-menu');
@@ -259,7 +259,7 @@ function renderOrders(orders) {
     tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted" style="padding:40px; text-align:center;">لا توجد طلبات هنا</td></tr>';
     return;
   }
-  
+
   if (table) table.style.minWidth = '900px'; // Restore minimum width for data
   if (thead) thead.style.display = ''; // Show headers
 
@@ -288,7 +288,7 @@ function renderOrders(orders) {
       if (cleanPhone.startsWith('01')) cleanPhone = '2' + cleanPhone;
 
       const waIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align: middle;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`;
-      
+
       waLinkEmpty = `<a href="https://wa.me/${cleanPhone}" target="_blank" onclick="event.stopPropagation()" style="display:inline-block; margin-right:8px; color:#10b981; text-decoration:none;" title="مراسلة العميل عبر واتساب">${waIconSvg}</a>`;
 
       let pmAr = o.paymentMethod === 'vodafone_cash' ? 'فودافون كاش' : (o.paymentMethod === 'instapay' ? 'إنستاباي' : o.paymentMethod);
@@ -353,9 +353,9 @@ function renderOrders(orders) {
           <div style="font-size:0.85rem; color:#64748b; margin-top:2px;">${o.customer?.government || ''}</div>
           <div style="font-size:0.85rem; margin-top:4px;">
             ${(o.transferScreenshot && typeof o.transferScreenshot === 'string' && o.transferScreenshot.trim() !== '')
-              ? `<span style="display:inline-block; padding:3px 8px; border-radius:6px; background:#dcfce7; color:#16a34a; font-size:0.75rem; font-weight:700;">مراجعة التحويل</span>`
-              : `<span style="display:inline-block; padding:3px 8px; border-radius:6px; background:#fee2e2; color:#dc2626; font-size:0.75rem; font-weight:700;">لا يوجد تحويل</span>`
-            }
+        ? `<span style="display:inline-block; padding:3px 8px; border-radius:6px; background:#dcfce7; color:#16a34a; font-size:0.75rem; font-weight:700;">مراجعة التحويل</span>`
+        : `<span style="display:inline-block; padding:3px 8px; border-radius:6px; background:#fee2e2; color:#dc2626; font-size:0.75rem; font-weight:700;">لا يوجد تحويل</span>`
+      }
           </div>
         </td>
         <td style="font-size:0.95rem; color:#475569;">${o.items?.length || 0} منتج</td>
@@ -363,16 +363,16 @@ function renderOrders(orders) {
         <td>${payBadge}</td>
         <td>
           <div style="font-weight:700; color:#0ea5e9; white-space:nowrap;">${formatPrice(o.totalPrice)}</div>
-          ${o.discount ? (o.discount > 0 
-            ? `<div style="font-size:0.8rem; color:#dc2626;">خصم: ${formatPrice(o.discount)}</div>` 
-            : `<div style="font-size:0.8rem; color:#10b981;">زياده ${Math.abs(o.discount)} ج.م</div>`
-          ) : ''}
+          ${o.discount ? (o.discount > 0
+        ? `<div style="font-size:0.8rem; color:#dc2626;">خصم: ${formatPrice(o.discount)}</div>`
+        : `<div style="font-size:0.8rem; color:#10b981;">زياده ${Math.abs(o.discount)} ج.م</div>`
+      ) : ''}
         </td>
         <td style="color:#64748b; font-size:0.85rem;">${dateStr}</td>
       </tr>
     `;
   }).join('');
-  
+
   // Sync selection state UI
   updateArchiveButton();
 }
@@ -478,10 +478,10 @@ window.updateArchiveButton = function () {
   if (shipBtn) {
     const selectedOrderIds = Array.from(checkedCheckboxes).map(cb => cb.value);
     const selectedOrders = allOrdersData.filter(o => selectedOrderIds.includes(o.orderId));
-    
+
     // Only show if ALL selected are (paid or partially paid) and NOT cancelled
     const canShip = selectedOrders.length > 0 && selectedOrders.every(o => (o.paid || o.paidAmount > 0) && o.status !== 'cancelled');
-    
+
     if (!canShip) {
       shipBtn.style.display = 'none';
     } else {
@@ -667,21 +667,21 @@ window.printInvoices = async function () {
   const adminKey = localStorage.getItem('adminKey') || '';
   const btn = document.getElementById('print-invoices-btn');
   const originalText = btn ? btn.innerHTML : 'تحميل جميع الفواتير';
-  
+
   if (btn) {
     btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-color:#475569;border-top-color:transparent;margin:0"></div>';
     btn.disabled = true;
   }
 
   showToast('جاري تحميل جميع الفواتير من PDFBolt...', 'info');
-  
+
   try {
     const url = `${API_BASE}/orders/bulk/download-pdf?adminKey=${adminKey}`;
     const response = await fetch(url);
-    
+
     if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error || 'Failed to generate PDF');
+      const error = await response.text();
+      throw new Error(error || 'Failed to generate PDF');
     }
 
     const blob = await response.blob();
@@ -694,7 +694,7 @@ window.printInvoices = async function () {
     a.click();
     window.URL.revokeObjectURL(downloadUrl);
     a.remove();
-    
+
     showToast('تم بدء تحميل الفواتير بنجاح ✅');
   } catch (err) {
     console.error('PDF Download Error:', err);
@@ -713,8 +713,8 @@ window.shipOrders = async function () {
   const btn = document.getElementById('ship-orders-btn');
   const originalHtml = btn ? btn.innerHTML : 'شحن الطلبات';
 
-  const ordersToShip = allOrdersData.filter(o => 
-    o.status === 'ready' && 
+  const ordersToShip = allOrdersData.filter(o =>
+    o.status === 'ready' &&
     (o.paid === true || (o.paidAmount && o.paidAmount > 0))
   );
 
@@ -757,10 +757,10 @@ window.shipOrders = async function () {
 
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer);
-    
+
     // Get the first worksheet
     const sheet = workbook.getWorksheet(1) || workbook.worksheets[0];
-    
+
     // Find column mapping from row 1
     const headers = sheet.getRow(1).values;
     const colMap = {};
@@ -787,7 +787,7 @@ window.shipOrders = async function () {
       }
 
       const secondPhone = o.customer.secondPhone ? convertArabicDigitsToEnglish(o.customer.secondPhone) : '';
-      const note = `تسليم بدون بطاقة و في حالة عدم رد العميل يرجى إرسال رساله له واتساب والتواصل معي قبل إرجاع الشحنة لان العميل دافع مقدم 50%على الأقل${secondPhone ? ' | ت: ' + secondPhone : ''}`;
+      const note = `تسليم بدون بطاقة وفي حالة عدم رد العميل يرجي إرسال رساله له واتساب والتواصل معي قبل إرجاع الشحنة لان العميل دافع مقدم 50%على الأقل${secondPhone ? ' | ت: ' + secondPhone : ''}`;
       const govEn = cityMap[o.customer.government] || o.customer.government;
 
       const orderDate = o.paidAt ? new Date(o.paidAt) : (o.createdAt ? new Date(o.createdAt) : new Date());
@@ -806,9 +806,9 @@ window.shipOrders = async function () {
       if (colMap['Street']) row.getCell(colMap['Street']).value = convertArabicDigitsToEnglish(o.customer.address);
       if (colMap['City']) row.getCell(colMap['City']).value = govEn;
       if (colMap['HasPOD']) row.getCell(colMap['HasPOD']).value = "no";
-      
+
       rowIdx++;
-      
+
       // Yield every 25 rows to keep the browser responsive
       if (i % 25 === 0) {
         await new Promise(r => setTimeout(r, 0));
@@ -817,7 +817,7 @@ window.shipOrders = async function () {
 
     const finalBuffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([finalBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    
+
     const d = new Date();
     const filename = `shipments_${d.getDate()}-${d.getMonth() + 1}.xlsx`;
     saveAs(blob, filename);
@@ -831,5 +831,225 @@ window.shipOrders = async function () {
   if (btn) {
     btn.innerHTML = originalHtml;
     btn.disabled = false;
+  }
+};
+
+// ── Monthly Orders Excel Export ──────────────────────────────────────────
+
+window.openMonthlyExportModal = function () {
+  const modal = document.getElementById('monthly-export-modal');
+  const monthInput = document.getElementById('export-month-input');
+  if (monthInput && !monthInput.value) {
+    const now = new Date();
+    monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+  if (modal) modal.style.display = 'flex';
+};
+
+window.closeMonthlyExportModal = function () {
+  const modal = document.getElementById('monthly-export-modal');
+  if (modal) modal.style.display = 'none';
+};
+
+window.exportMonthlyOrders = async function () {
+  const monthInput = document.getElementById('export-month-input');
+  const dateFieldEl = document.getElementById('export-date-field');
+  const archivedEl = document.getElementById('export-include-archived');
+  const cancelledEl = document.getElementById('export-include-cancelled');
+  const btn = document.getElementById('confirm-export-month-btn');
+
+  const month = monthInput ? monthInput.value.trim() : '';
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    showToast('يرجى اختيار شهر صحيح', 'error');
+    return;
+  }
+
+  const dateField = dateFieldEl ? dateFieldEl.value : 'createdAt';
+  const includeArchived = archivedEl ? archivedEl.checked : true;
+  const includeCancelled = cancelledEl ? cancelledEl.checked : true;
+  const originalHtml = btn ? btn.innerHTML : 'تحميل Excel';
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner" style="width:15px;height:15px;border-color:#fff;border-top-color:transparent;margin:0"></div> جاري التحميل...';
+  }
+
+  try {
+    if (typeof ExcelJS === 'undefined') {
+      throw new Error('مكتبة ExcelJS لم يتم تحميلها بشكل صحيح');
+    }
+
+    const res = await api.exportOrdersByMonth(month, {
+      dateField,
+      includeArchived,
+      includeCancelled
+    });
+
+    const orders = (res && Array.isArray(res.orders)) ? res.orders : [];
+    if (orders.length === 0) {
+      showToast(`لا توجد طلبات خلال شهر ${month}`, 'info');
+      return;
+    }
+
+    const statusLabelMap = {
+      pending: 'بانتظار التجهيز',
+      ready: 'تم التجهيز',
+      shipped: 'تم الشحن',
+      cancelled: 'ملغي'
+    };
+
+    const formatDateTime = (val) => {
+      if (!val) return '';
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleString('en-GB', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet(`Orders ${month}`, {
+      views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }]
+    });
+
+    sheet.columns = [
+      { header: 'رقم الطلب', key: 'orderId', width: 15 },
+      { header: 'تاريخ الطلب', key: 'createdAt', width: 20 },
+      { header: 'تاريخ الدفع', key: 'paidAt', width: 20 },
+      { header: 'اسم العميل', key: 'customerName', width: 22 },
+      { header: 'رقم الهاتف', key: 'phone', width: 16 },
+      { header: 'هاتف إضافي', key: 'secondPhone', width: 16 },
+      { header: 'المحافظة', key: 'government', width: 15 },
+      { header: 'المنطقة', key: 'zone', width: 15 },
+      { header: 'العنوان', key: 'address', width: 32 },
+      { header: 'المنتجات', key: 'products', width: 42 },
+      { header: 'عدد القطع', key: 'qtyTotal', width: 12 },
+      { header: 'المجموع الفرعي', key: 'subtotal', width: 15 },
+      { header: 'الخصم', key: 'discount', width: 12 },
+      { header: 'العرض / البرومو', key: 'promo', width: 20 },
+      { header: 'الشحن', key: 'shippingFee', width: 12 },
+      { header: 'الإجمالي', key: 'totalPrice', width: 14 },
+      { header: 'المدفوع', key: 'paidAmount', width: 14 },
+      { header: 'المتبقي', key: 'remaining', width: 14 },
+      { header: 'طريقة الدفع', key: 'paymentMethod', width: 16 },
+      { header: 'رقم التحويل', key: 'transferNumber', width: 18 },
+      { header: 'حالة الدفع', key: 'paymentStatus', width: 15 },
+      { header: 'حالة الطلب', key: 'status', width: 16 },
+      { header: 'مؤرشف', key: 'archived', width: 10 },
+      { header: 'ملاحظات العميل', key: 'notes', width: 30 }
+    ];
+
+    const headerRow = sheet.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4A2C0A' } };
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+    headerRow.height = 24;
+
+    let sumQty = 0;
+    let sumSubtotal = 0;
+    let sumDiscount = 0;
+    let sumShipping = 0;
+    let sumTotal = 0;
+    let sumPaid = 0;
+    let sumRemaining = 0;
+
+    for (const o of orders) {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const qtyTotal = items.reduce((s, it) => s + (Number(it.quantity) || 0), 0);
+      const productsText = items.map(it => {
+        const opts = (it.selectedOptions || []).map(op => op.label).filter(Boolean).join(' / ');
+        return `${it.name || ''}${opts ? ` (${opts})` : ''} × ${Number(it.quantity) || 1}`;
+      }).join(' | ');
+
+      const totalPrice = Number(o.totalPrice) || 0;
+      const shippingFee = Number(o.shippingFee) || 0;
+      const discount = Number(o.discount) || 0;
+      const subtotal = o.subtotal !== undefined ? (Number(o.subtotal) || 0) : Math.max(0, totalPrice - shippingFee + discount);
+      const paidAmount = Number(o.paidAmount) || 0;
+      const remaining = Math.max(0, totalPrice - paidAmount);
+
+      let paymentStatus = 'غير مدفوع';
+      if (o.paid || (totalPrice > 0 && paidAmount >= totalPrice)) {
+        paymentStatus = 'مدفوع بالكامل';
+      } else if (paidAmount > 0) {
+        paymentStatus = 'دفع جزئي';
+      }
+
+      const matchedMethod = (paymentMethodsCache || []).find(m => m.id === o.paymentMethod || m.label === o.paymentMethod);
+      const paymentLabel = matchedMethod ? (matchedMethod.label || o.paymentMethod) : (o.paymentMethod || '');
+
+      sumQty += qtyTotal;
+      sumSubtotal += subtotal;
+      sumDiscount += discount;
+      sumShipping += shippingFee;
+      sumTotal += totalPrice;
+      sumPaid += paidAmount;
+      sumRemaining += remaining;
+
+      const row = sheet.addRow({
+        orderId: o.orderId || '',
+        createdAt: formatDateTime(o.createdAt),
+        paidAt: formatDateTime(o.paidAt),
+        customerName: o.customer?.name || '',
+        phone: o.customer?.phone || '',
+        secondPhone: o.customer?.secondPhone || '',
+        government: o.customer?.government || '',
+        zone: o.customer?.zone || '',
+        address: o.customer?.address || '',
+        products: productsText,
+        qtyTotal,
+        subtotal,
+        discount,
+        promo: o.appliedPromotionName || '',
+        shippingFee,
+        totalPrice,
+        paidAmount,
+        remaining,
+        paymentMethod: paymentLabel,
+        transferNumber: o.transferNumber || '',
+        paymentStatus,
+        status: statusLabelMap[o.status] || o.status || '',
+        archived: o.archived ? 'نعم' : 'لا',
+        notes: o.customer?.notes || ''
+      });
+      row.alignment = { vertical: 'middle', wrapText: false };
+    }
+
+    sheet.autoFilter = {
+      from: { row: 1, column: 1 },
+      to: { row: 1, column: sheet.columns.length }
+    };
+
+    const totalRow = sheet.addRow({
+      orderId: `الإجمالي (${orders.length} طلب)`,
+      qtyTotal: sumQty,
+      subtotal: sumSubtotal,
+      discount: sumDiscount,
+      shippingFee: sumShipping,
+      totalPrice: sumTotal,
+      paidAmount: sumPaid,
+      remaining: sumRemaining
+    });
+    totalRow.font = { bold: true };
+    totalRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5EDE0' } };
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    saveAs(blob, `orders_${month}.xlsx`);
+
+    showToast(`تم تحميل بيانات ${orders.length} طلب لشهر ${month}`, 'success');
+    window.closeMonthlyExportModal();
+  } catch (err) {
+    console.error('Monthly orders export failed:', err);
+    showToast(err.message || 'فشل تحميل بيانات الطلبات', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
   }
 };

@@ -48,10 +48,11 @@ test('products.js registers all 11 routes', () => {
   assert.equal(routes.length, 11);
 });
 
-test('orders.js registers all 21 routes', () => {
+test('orders.js registers all 22 routes', () => {
   const router = require('../routes/orders');
   const routes = router.stack.filter(l => l.route).map(l => `${Object.keys(l.route.methods)[0].toUpperCase()} ${l.route.path}`);
-  assert.equal(routes.length, 21);
+  assert.equal(routes.length, 22);
+  assert.ok(routes.includes('GET /export'));
 });
 
 test('seed.js exposes only 3 admin-protected POST routes (no /test or /migrate-cloudinary)', () => {
@@ -61,8 +62,8 @@ test('seed.js exposes only 3 admin-protected POST routes (no /test or /migrate-c
 });
 
 // 3. Service unit checks
-test('orderService normalizes Arabic digits and computes totals', () => {
-  const { convertArabicDigitsToEnglish, calcTotals, buildOrderListQuery } = require('../services/orderService');
+test('orderService normalizes Arabic digits, computes totals, picks webhook event, and builds monthly export query', () => {
+  const { convertArabicDigitsToEnglish, calcTotals, buildOrderListQuery, buildMonthlyOrdersQuery, resolveNewOrderWebhookEvent } = require('../services/orderService');
   assert.equal(convertArabicDigitsToEnglish('٠١٠٠١٢٣٤٥٦٧'), '01001234567');
   const items = [{ unitPrice: 150, quantity: 2, discount: 20 }];
   const totals = calcTotals(items, 65, 10);
@@ -72,6 +73,29 @@ test('orderService normalizes Arabic digits and computes totals', () => {
   const q = buildOrderListQuery({ archived: 'false', status: 'ready', search: 'Order-1' });
   assert.equal(q.status, 'ready');
   assert.ok(Array.isArray(q.$or) && q.$or.length === 3);
+  assert.equal(resolveNewOrderWebhookEvent({ paidAmount: 0 }), 'order.created');
+  assert.equal(resolveNewOrderWebhookEvent({ paidAmount: -5 }), 'order.created');
+  assert.equal(resolveNewOrderWebhookEvent({}), 'order.created');
+  assert.equal(resolveNewOrderWebhookEvent(null), 'order.created');
+  assert.equal(resolveNewOrderWebhookEvent({ paidAmount: 200, totalPrice: 500 }), 'order.paid');
+  assert.equal(resolveNewOrderWebhookEvent({ paidAmount: '350', totalPrice: 350 }), 'order.paid');
+
+  const mq = buildMonthlyOrdersQuery({ month: '2026-12', dateField: 'paidAt', includeArchived: false, includeCancelled: false });
+  assert.equal(mq.field, 'paidAt');
+  assert.equal(mq.query.paidAt.$gte.toISOString(), '2026-12-01T00:00:00.000Z');
+  assert.equal(mq.query.paidAt.$lt.toISOString(), '2027-01-01T00:00:00.000Z');
+  assert.deepEqual(mq.query.archived, { $ne: true });
+  assert.deepEqual(mq.query.status, { $ne: 'cancelled' });
+
+  const mqDefault = buildMonthlyOrdersQuery({ month: '2026-02', dateField: 'invalid' });
+  assert.equal(mqDefault.field, 'createdAt');
+  assert.equal(mqDefault.query.createdAt.$gte.toISOString(), '2026-02-01T00:00:00.000Z');
+  assert.equal(mqDefault.query.createdAt.$lt.toISOString(), '2026-03-01T00:00:00.000Z');
+  assert.equal(mqDefault.query.archived, undefined);
+  assert.equal(mqDefault.query.status, undefined);
+
+  assert.throws(() => buildMonthlyOrdersQuery({ month: '2026-13' }), err => err.status === 400);
+  assert.throws(() => buildMonthlyOrdersQuery({ month: 'bad' }), err => err.status === 400);
 });
 
 test('productImportService cleans prices and normalizes Arabic', () => {

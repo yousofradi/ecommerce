@@ -1,5 +1,6 @@
 const { Queue, Worker } = require('bullmq');
 const redis = require('./redis');
+const { resolveNewOrderWebhookEvent } = require('../services/orderService');
 
 const orderQueue = new Queue('orderQueue', { 
     connection: redis 
@@ -10,9 +11,10 @@ new Worker('orderQueue', async (job) => {
     const sendWebhook = require('./webhook');
     
     try {
-        // 1. Trigger Webhooks (WhatsApp, etc.)
+        // 1. Trigger Webhooks (WhatsApp, etc.) — fire order.paid if prepaid amount > 0
         if (job.data.order) {
-            await sendWebhook('order.created', job.data.order);
+            const event = resolveNewOrderWebhookEvent(job.data.order);
+            await sendWebhook(event, job.data.order);
         }
 
         // 2. Mark as completed in MongoDB (Durability Fallback)

@@ -170,6 +170,15 @@ const api = {
     if (search) url += `&search=${encodeURIComponent(search)}`;
     return this._request(url, { admin: true });
   },
+  exportOrdersByMonth(month, { dateField = 'createdAt', includeArchived = true, includeCancelled = true } = {}) {
+    const params = new URLSearchParams({
+      month,
+      dateField,
+      includeArchived: String(includeArchived),
+      includeCancelled: String(includeCancelled)
+    });
+    return this._request(`/orders/export?${params.toString()}`, { admin: true, useCache: false });
+  },
   getOrder(id) { return this._request(`/orders/${id}`, { admin: true }); },
   getOrderPromotion(id) { return this._request(`/orders/${id}/promotion`, { admin: true }); },
   evaluatePromotions(cartItems) { return this._request('/promotions/evaluate', { method: 'POST', body: JSON.stringify({ cartItems }) }); },
