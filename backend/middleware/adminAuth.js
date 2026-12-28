@@ -2,6 +2,7 @@ const Employee = require('../models/Employee');
 
 // Route prefix to permission section mapping
 const ROUTE_SECTION_MAP = [
+  { prefix: '/api/orders/export', section: 'orders_export' },
   { prefix: '/api/orders', section: 'orders' },
   { prefix: '/api/abandoned-carts', section: 'abandoned_carts' },
   { prefix: '/api/products', section: 'products' },
@@ -48,6 +49,7 @@ const adminAuth = async (req, res, next) => {
       permissions: {
         dashboard: 'full',
         orders: 'full',
+        orders_export: 'full',
         abandoned_carts: 'full',
         customers: 'full',
         products: 'full',

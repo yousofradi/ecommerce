@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const permissionsSchema = new mongoose.Schema({
   dashboard: { type: String, enum: ['full', 'read', 'none'], default: 'full' },
   orders: { type: String, enum: ['full', 'read', 'none'], default: 'none' },
+  orders_export: { type: String, enum: ['full', 'read', 'none'], default: 'none' },
   abandoned_carts: { type: String, enum: ['full', 'read', 'none'], default: 'none' },
   customers: { type: String, enum: ['full', 'read', 'none'], default: 'none' },
   products: { type: String, enum: ['full', 'read', 'none'], default: 'none' },

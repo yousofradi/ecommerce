@@ -8,6 +8,7 @@ const { requirePermission } = adminAuth;
 const ALL_PERMISSIONS_FULL = {
   dashboard: 'full',
   orders: 'full',
+  orders_export: 'full',
   abandoned_carts: 'full',
   customers: 'full',
   products: 'full',

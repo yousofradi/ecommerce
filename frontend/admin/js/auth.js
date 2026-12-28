@@ -196,7 +196,7 @@ function enforcePermissionsUI() {
         body.is-readonly-mode .btn-del,
         body.is-readonly-mode .btn-edit,
         body.is-readonly-mode .preset-btn,
-        body.is-readonly-mode .btn-primary:not(a[href^="http"]):not(a[href*=".html"]):not(a[href="/"]),
+        body.is-readonly-mode .btn-primary:not(a[href^="http"]):not(a[href*=".html"]):not(a[href="/"]):not(#confirm-export-month-btn),
         body.is-readonly-mode .action-btn:not(.btn-view):not(.btn-preview),
         body.is-readonly-mode [onclick*="delete"],
         body.is-readonly-mode [onclick*="Delete"],
@@ -225,8 +225,8 @@ function enforcePermissionsUI() {
           pointer-events: none !important;
         }
 
-        body.is-readonly-mode input:not([type="search"]):not(#emp-search):not(.search-input):not(#order-search):not(#product-search),
-        body.is-readonly-mode select:not(.filter-select):not(.table-filter):not(#status-filter):not(#channel-filter),
+        body.is-readonly-mode input:not([type="search"]):not(#emp-search):not(.search-input):not(#order-search):not(#product-search):not(#export-month-input):not(#export-include-archived):not(#export-include-cancelled),
+        body.is-readonly-mode select:not(.filter-select):not(.table-filter):not(#status-filter):not(#channel-filter):not(#export-date-field),
         body.is-readonly-mode textarea {
           pointer-events: none !important;
           opacity: 0.75 !important;

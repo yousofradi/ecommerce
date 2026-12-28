@@ -3,6 +3,10 @@ let showingArchived = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   if (!requireAdmin()) return;
+  const exportBtn = document.getElementById('export-month-btn');
+  if (exportBtn && typeof window.getPermissionForSection === 'function' && window.getPermissionForSection('orders_export') === 'none') {
+    exportBtn.style.display = 'none';
+  }
   syncLimitUI();
   document.body.classList.add('is-loading');
   loadOrders();
@@ -837,6 +841,10 @@ window.shipOrders = async function () {
 // ── Monthly Orders Excel Export ──────────────────────────────────────────
 
 window.openMonthlyExportModal = function () {
+  if (typeof window.getPermissionForSection === 'function' && window.getPermissionForSection('orders_export') === 'none') {
+    showToast('عفواً، لا تملك صلاحية تصدير الطلبات', 'error');
+    return;
+  }
   const modal = document.getElementById('monthly-export-modal');
   const monthInput = document.getElementById('export-month-input');
   if (monthInput && !monthInput.value) {
@@ -852,6 +860,10 @@ window.closeMonthlyExportModal = function () {
 };
 
 window.exportMonthlyOrders = async function () {
+  if (typeof window.getPermissionForSection === 'function' && window.getPermissionForSection('orders_export') === 'none') {
+    showToast('عفواً، لا تملك صلاحية تصدير الطلبات', 'error');
+    return;
+  }
   const monthInput = document.getElementById('export-month-input');
   const dateFieldEl = document.getElementById('export-date-field');
   const archivedEl = document.getElementById('export-include-archived');
