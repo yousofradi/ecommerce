@@ -49,10 +49,46 @@
     .shipped-hero{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff9f4 0%,#fff 50%,#fdf2f8 100%);border:1px solid #f3d5e5;border-radius:20px;padding:22px 18px 18px;margin-bottom:16px;text-align:center;box-shadow:0 10px 28px -12px rgba(219,39,119,.18),0 2px 6px rgba(145,108,79,.06)}
     .shipped-hero::before{content:'';position:absolute;top:-34px;left:-34px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(244,114,182,.16),transparent 70%);pointer-events:none}
     .shipped-hero::after{content:'';position:absolute;bottom:-30px;right:-26px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(145,108,79,.12),transparent 70%);pointer-events:none}
-    .shipped-hero-icon{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,#fce7f3,#f5ede0);border:3px solid #fff;box-shadow:0 6px 16px rgba(219,39,119,.16);display:flex;align-items:center;justify-content:center;color:var(--primary-dark)}
-    .shipped-hero-icon svg{width:24px;height:24px}
-    .shipped-hero-title{position:relative;z-index:1;font-size:1.08rem;font-weight:800;color:#1e293b;line-height:1.5;margin-bottom:12px}
-    .shipped-hero-title .inline-heart{display:inline-block;width:17px;height:17px;color:#ec4899;vertical-align:-3px;margin-right:4px}
+    .shipped-hero-icon{position:relative;z-index:1;width:190px;height:46px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+    .shipped-road{position:absolute;bottom:7px;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,#e5cbb9 0 10px,transparent 10px 18px);animation:roadScroll .9s linear infinite}
+    .shipped-truck-wrap{position:relative;z-index:1;display:inline-flex;align-items:center;color:var(--primary-dark);animation:truckDrive 3.8s cubic-bezier(.45,.05,.55,.95) infinite}
+    .shipped-truck-svg{width:32px;height:32px;filter:drop-shadow(0 3px 6px rgba(145,108,79,.22));animation:truckBounce .42s ease-in-out infinite alternate}
+    .truck-speed{position:absolute;right:calc(100% + 2px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px;opacity:.75}
+    .truck-speed span{display:block;height:2px;border-radius:999px;background:linear-gradient(90deg,transparent,#f472b6)}
+    .truck-speed span:nth-child(1){width:12px;animation:speedPulse .6s ease-in-out infinite}
+    .truck-speed span:nth-child(2){width:18px;animation:speedPulse .6s ease-in-out .15s infinite}
+    .truck-speed span:nth-child(3){width:9px;animation:speedPulse .6s ease-in-out .3s infinite}
+    .truck-heart-puff{position:absolute;right:calc(100% - 2px);top:0;width:10px;height:10px;color:#ec4899;opacity:0;animation:heartFloat 1.9s ease-out infinite}
+    @keyframes truckDrive{
+      0%{transform:translateX(-115px);opacity:0}
+      12%{opacity:1}
+      50%{transform:translateX(0)}
+      88%{opacity:1}
+      100%{transform:translateX(115px);opacity:0}
+    }
+    @keyframes truckBounce{
+      0%{transform:translateY(0) rotate(-1deg)}
+      100%{transform:translateY(-2.2px) rotate(1deg)}
+    }
+    @keyframes roadScroll{
+      0%{background-position:0 0}
+      100%{background-position:-18px 0}
+    }
+    @keyframes speedPulse{
+      0%,100%{opacity:.25;transform:scaleX(.7)}
+      50%{opacity:1;transform:scaleX(1.05)}
+    }
+    @keyframes heartFloat{
+      0%{transform:translate(0,8px) scale(.5);opacity:0}
+      25%{opacity:.95}
+      100%{transform:translate(-18px,-12px) scale(1.1);opacity:0}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .shipped-road,.shipped-truck-wrap,.shipped-truck-svg,.truck-speed span,.truck-heart-puff{animation:none!important}
+      .shipped-truck-wrap{transform:none;opacity:1}
+    }
+    .shipped-hero-title{position:relative;z-index:1;font-size:clamp(.84rem,4vw,1.08rem);font-weight:800;color:#1e293b;line-height:1.45;margin-bottom:12px;white-space:nowrap}
+    .shipped-hero-title .inline-heart{display:inline-block;width:15px;height:15px;color:#ec4899;vertical-align:-2px;margin-right:4px}
     .shipped-eta-pill{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid #eadbce;color:var(--primary-dark);font-size:.86rem;font-weight:700;box-shadow:0 2px 8px rgba(145,108,79,.08);max-width:100%}
     .shipped-eta-pill svg{width:17px;height:17px;color:var(--primary);flex-shrink:0}
     .shipped-review-box{position:relative;z-index:1;display:flex;align-items:center;gap:12px;text-align:right;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.88);border:1px dashed #f0a6cb;color:#831843;font-size:.86rem;font-weight:600;line-height:1.65}
@@ -140,8 +176,13 @@
         </div>
 
         <div id="tr-delivery-guide" class="shipped-hero" style="display:none;">
-          <div class="shipped-hero-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+          <div class="shipped-hero-icon" aria-hidden="true">
+            <div class="shipped-road"></div>
+            <div class="shipped-truck-wrap">
+              <svg class="truck-heart-puff" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <div class="truck-speed"><span></span><span></span><span></span></div>
+              <svg class="shipped-truck-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1.5" fill="#fff"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" fill="#fce7f3"></polygon><circle cx="5.5" cy="18.5" r="2.5" fill="#fff"></circle><circle cx="18.5" cy="18.5" r="2.5" fill="#fff"></circle></svg>
+            </div>
           </div>
           <h2 class="shipped-hero-title">
             طلبك اتشحن خلاص وبقى في طريقه ليكي!<svg class="inline-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
@@ -158,7 +199,7 @@
           </div>
           <div class="shipped-divider"></div>
           <div class="shipped-thanks">
-            <span>شكرًا لاختيارك سندورة، نتمنى الطلب يعجبك</span>
+            <span>شكرًا لاختيارك سندورة نتمنى الطلب يعجبك</span>
             <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
           </div>
         </div>
