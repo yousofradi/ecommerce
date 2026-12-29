@@ -63,12 +63,18 @@
 
     // Timeline stepper
     const steps = Array.isArray(order.timeline) ? order.timeline : [];
+    const activeIdx = steps.findIndex(s => s.active);
+    let lastDoneIdx = -1;
+    steps.forEach((s, i) => { if (s.done) lastDoneIdx = i; });
+    const reachedIdx = Math.max(activeIdx, lastDoneIdx);
     const stepperEl = document.getElementById('tr-stepper');
     stepperEl.innerHTML = steps.map((step, idx) => {
       const cls = ['step'];
       if (step.done) cls.push('done');
       if (step.active) cls.push('active');
       if (step.cancelled) cls.push('cancelled');
+      if (steps[idx + 1] && steps[idx + 1].cancelled) cls.push('line-cancelled');
+      else if (idx < reachedIdx) cls.push('line-done');
       const icon = step.cancelled
         ? '✕'
         : (step.done ? '✓' : String(idx + 1));

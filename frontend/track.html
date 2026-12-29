@@ -33,9 +33,11 @@
     .status-pill.shipped{background:#ecfdf5;color:#065f46}
     .status-pill.cancelled{background:#fee2e2;color:#991b1b}
     .stepper{display:flex;justify-content:space-between;position:relative;gap:8px;margin-top:8px}
-    .stepper::before{content:'';position:absolute;top:18px;right:20px;left:20px;height:3px;background:#e2e8f0;z-index:0}
     .step{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-    .step-circle{width:38px;height:38px;border-radius:50%;background:#fff;border:2.5px solid #cbd5e1;color:#94a3b8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;transition:all .2s}
+    .step:not(:last-child)::after{content:'';position:absolute;top:17.5px;right:50%;left:calc(-50% - 8px);height:3px;background:#e2e8f0;z-index:0;transition:background .25s ease}
+    .step.line-done:not(:last-child)::after{background:var(--primary)}
+    .step.line-cancelled:not(:last-child)::after{background:var(--danger)}
+    .step-circle{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;background:#fff;border:2.5px solid #cbd5e1;color:#94a3b8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;transition:all .2s}
     .step.done .step-circle{background:var(--primary);border-color:var(--primary);color:#fff}
     .step.active .step-circle{box-shadow:0 0 0 4px rgba(145,108,79,.22)}
     .step.active:not(.done):not(.cancelled) .step-circle{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark)}
@@ -77,7 +79,7 @@
     .toast-msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:999px;font-size:.9rem;font-weight:600;z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.2)}
     @media(max-width:480px){
       .info-grid{grid-template-columns:1fr}
-      .stepper::before{top:16px}
+      .step:not(:last-child)::after{top:14.5px}
       .step-circle{width:32px;height:32px;font-size:.8rem}
       .step-label{font-size:.72rem}
       .actions-row{flex-direction:column}
@@ -148,7 +150,7 @@
 
   <script src="/js/shared-helpers.js?v=20261213_v1"></script>
   <script src="/js/api.js?v=20261229_v1"></script>
-  <script src="/js/track.js?v=20261229_v4"></script>
+  <script src="/js/track.js?v=20261229_v5"></script>
 </body>
 
 </html>

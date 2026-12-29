@@ -272,13 +272,25 @@
                 { label: isShipped ? 'تم الشحن' : (isReady ? 'جاري الشحن' : 'الشحن'), done: isShipped, active: isReady }
               ];
 
+          const activeIdx = steps.findIndex(s => s.active);
+          let lastDoneIdx = -1;
+          steps.forEach((s, i) => { if (s.done) lastDoneIdx = i; });
+          const reachedIdx = Math.max(activeIdx, lastDoneIdx);
+
           trackStepsEl.innerHTML = steps.map((s, idx) => {
             const bg = s.cancelled ? '#dc2626' : (s.done ? 'var(--primary, #916c4f)' : (s.active ? '#f5ede0' : '#fff'));
             const color = (s.done || s.cancelled) ? '#fff' : (s.active ? '#76553c' : '#94a3b8');
             const border = s.cancelled ? '#dc2626' : ((s.done || s.active) ? 'var(--primary, #916c4f)' : '#cbd5e1');
             const shadow = s.active ? 'box-shadow:0 0 0 3px rgba(145,108,79,0.22);' : '';
-            return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;">
-              <div style="width:30px; height:30px; border-radius:50%; background:${bg}; color:${color}; border:2px solid ${border}; ${shadow} display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">${s.cancelled ? '✕' : (s.done ? '✓' : idx + 1)}</div>
+            const lineColor = (steps[idx + 1] && steps[idx + 1].cancelled)
+              ? '#dc2626'
+              : (idx < reachedIdx ? 'var(--primary, #916c4f)' : '#e2e8f0');
+            const connector = idx < steps.length - 1
+              ? `<div style="position:absolute; top:14px; right:50%; left:calc(-50% - 6px); height:3px; background:${lineColor}; z-index:0;"></div>`
+              : '';
+            return `<div style="position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;">
+              ${connector}
+              <div style="position:relative; z-index:1; width:30px; height:30px; border-radius:50%; background:${bg}; color:${color}; border:2px solid ${border}; ${shadow} display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">${s.cancelled ? '✕' : (s.done ? '✓' : idx + 1)}</div>
               <div style="font-size:0.74rem; font-weight:700; color:${(s.done || s.active || s.cancelled) ? '#1e293b' : '#64748b'};">${s.label}</div>
             </div>`;
           }).join('');
