@@ -90,7 +90,111 @@
 
     const deliveryGuideEl = document.getElementById('tr-delivery-guide');
     if (deliveryGuideEl) {
-      deliveryGuideEl.style.display = order.status === 'shipped' ? 'block' : 'none';
+      const heartSvg = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+      const inlineHeart = '<svg class="inline-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+      const sparkleSvg = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path></svg>';
+      const pkgSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"></path><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line></svg>';
+
+      if (order.status === 'shipped') {
+        deliveryGuideEl.className = 'shipped-hero';
+        deliveryGuideEl.innerHTML = `
+          <div class="shipped-hero-icon" aria-hidden="true">
+            <div class="shipped-road"></div>
+            <div class="shipped-truck-wrap">
+              <svg class="truck-heart-puff" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <div class="truck-speed"><span></span><span></span><span></span></div>
+              <svg class="shipped-truck-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1.5" fill="#fff"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" fill="#fce7f3"></polygon><circle cx="5.5" cy="18.5" r="2.5" fill="#fff"></circle><circle cx="18.5" cy="18.5" r="2.5" fill="#fff"></circle></svg>
+            </div>
+          </div>
+          <h2 class="shipped-hero-title">طلبك اتشحن خلاص وبقى في طريقه ليكي!${inlineHeart}</h2>
+          <div class="shipped-eta-pill">${pkgSvg}<span>مدة التوصيل خلال 5 أيام من تاريخ الشحن</span></div>
+          <div class="shipped-review-box">
+            <div class="shipped-review-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </div>
+            <div>مستنيين رأيك وصورة حلوة للطلب من تصويرك و <bdi>Review</bdi> عن تجربتك من سندورة بعد الاستلام.</div>
+          </div>
+          <div class="shipped-divider"></div>
+          <div class="shipped-thanks"><span>شكرًا لاختيارك سندورة نتمنى الطلب يعجبك</span>${heartSvg}</div>
+        `;
+      } else if (order.status === 'ready') {
+        deliveryGuideEl.className = 'shipped-hero theme-ready';
+        deliveryGuideEl.innerHTML = `
+          <div class="hero-stage" aria-hidden="true">
+            <div class="ready-scene">
+              <div class="ready-parcel">${pkgSvg}</div>
+              <div class="ready-arrows">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </div>
+            </div>
+          </div>
+          <h2 class="shipped-hero-title">طلبك جاهز ومستني شركة الشحن!${inlineHeart}</h2>
+          <div class="shipped-eta-pill pill-ready">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>تم التجهيز والتغليف بالكامل</span>
+          </div>
+          <p class="hero-sub">أول ما الطلب يطلع مع شركة الشحن هتلاقي حالة التتبع اتحدثت تلقائيًا هنا.</p>
+          <div class="shipped-divider"></div>
+          <div class="shipped-thanks"><span>شكرًا لصبرك وثقتك في سندورة</span>${heartSvg}</div>
+        `;
+      } else if (order.status === 'cancelled') {
+        deliveryGuideEl.className = 'shipped-hero theme-cancelled';
+        deliveryGuideEl.innerHTML = `
+          <div class="hero-stage" aria-hidden="true">
+            <div class="cancel-orb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            </div>
+          </div>
+          <h2 class="shipped-hero-title">تم إلغاء الطلب</h2>
+          <p class="hero-sub">لو الإلغاء تم بالخطأ أو عندك أي استفسار تواصلي معانا على واتساب وهنساعدك فورًا.</p>
+        `;
+      } else if (order.paid || Number(order.paidAmount) > 0) {
+        deliveryGuideEl.className = 'shipped-hero theme-preparing';
+        deliveryGuideEl.innerHTML = `
+          <div class="hero-stage" aria-hidden="true">
+            <div class="gift-scene">
+              <div class="pop-heart h1">${heartSvg}</div>
+              <div class="pop-heart h2">${sparkleSvg}</div>
+              <div class="pop-heart h3">${heartSvg}</div>
+              <div class="gift-shadow"></div>
+              <div class="gift-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12" fill="#fce7f3"></polyline><rect x="2" y="7" width="20" height="5" rx="1" fill="#fff"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="#fce7f3"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="#fce7f3"></path></svg>
+              </div>
+            </div>
+          </div>
+          <h2 class="shipped-hero-title">بنجهزلك طلبك بكل حب دلوقتي!${inlineHeart}</h2>
+          <div class="shipped-eta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+            <span>تم تأكيد الدفع وجاري التجهيز والتغليف</span>
+          </div>
+          <p class="hero-sub">كل قطعة بتتراجع وتتغلف بعناية عشان توصلك بأحلى شكل.</p>
+          <div class="shipped-divider"></div>
+          <div class="shipped-thanks"><span>شكرًا لاختيارك سندورة</span>${heartSvg}</div>
+        `;
+      } else {
+        deliveryGuideEl.className = 'shipped-hero theme-pending';
+        deliveryGuideEl.innerHTML = `
+          <div class="hero-stage" aria-hidden="true">
+            <div class="hero-sparkle s1">${sparkleSvg}</div>
+            <div class="hero-sparkle s2">${heartSvg}</div>
+            <div class="hero-sparkle s3">${sparkleSvg}</div>
+            <div class="clock-orb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+          </div>
+          <h2 class="shipped-hero-title">استلمنا طلبك وهنراجعه حالاً!${inlineHeart}</h2>
+          <div class="shipped-eta-pill pill-pending">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>في انتظار تأكيد الدفع</span>
+          </div>
+          <p class="hero-sub">لو حولتي المبلغ فريق سندورة هيراجعه ويأكدلك الطلب وتبدأ رحلة تجهيزه فورًا.</p>
+          <div class="shipped-divider"></div>
+          <div class="shipped-thanks"><span>شكرًا لثقتك في سندورة</span>${heartSvg}</div>
+        `;
+      }
+      deliveryGuideEl.style.display = 'block';
     }
 
     // Items
