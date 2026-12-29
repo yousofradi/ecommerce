@@ -46,17 +46,19 @@
     .step.done .step-label,.step.active .step-label{color:var(--text-main)}
     .step.cancelled .step-label{color:var(--danger)}
     .step-date{font-size:.7rem;color:#94a3b8;direction:ltr;white-space:nowrap;min-height:1.2em}
-    .shipped-note{margin-top:14px;padding:10px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:.88rem;font-weight:700;text-align:center}
-    .delivery-guide-intro{font-size:.88rem;color:var(--text-muted);margin-bottom:14px;line-height:1.6}
+    .shipped-note{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:10px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:.88rem;font-weight:700;text-align:center}
+    .shipped-note svg{flex-shrink:0}
     .guide-list{display:flex;flex-direction:column;gap:10px}
     .guide-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;background:#faf8f5;border:1px solid #efe7dc}
-    .guide-badge{width:30px;height:30px;border-radius:9px;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;margin-top:2px}
+    .guide-badge{width:34px;height:34px;border-radius:10px;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .guide-badge svg{width:18px;height:18px;display:block}
     .guide-body{flex:1;min-width:0}
-    .guide-title{font-size:.92rem;font-weight:800;color:var(--text-main);margin-bottom:2px}
-    .guide-text{font-size:.86rem;color:#475569;line-height:1.65}
-    .guide-highlight{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:6px;background:#fff;border:1px solid #e5d5c0;color:var(--primary-dark);font-weight:800;font-size:.86rem}
-    .guide-final{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fdf2f8;border:1px solid #fbcfe8;color:#831843;font-size:.86rem;line-height:1.65}
-    .guide-thanks{margin-top:12px;text-align:center;font-size:.9rem;font-weight:700;color:var(--primary-dark)}
+    .guide-text{font-size:.87rem;color:#475569;line-height:1.65;padding-top:4px}
+    .guide-highlight{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:6px;background:#fff;border:1px solid #e5d5c0;color:var(--primary-dark);font-weight:800;font-size:.85rem}
+    .guide-final{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;background:#fdf2f8;border:1px solid #fbcfe8;color:#831843;font-size:.86rem;line-height:1.6}
+    .guide-final svg{width:18px;height:18px;color:#db2777;flex-shrink:0}
+    .guide-thanks{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;text-align:center;font-size:.9rem;font-weight:700;color:var(--primary-dark)}
+    .guide-thanks svg{width:16px;height:16px;color:#db2777;flex-shrink:0}
     .section-title{font-size:1rem;font-weight:800;color:var(--text-main);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px}
     .item-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
     .item-row:last-child{border-bottom:none;padding-bottom:0}
@@ -133,53 +135,31 @@
             <span id="tr-status-pill" class="status-pill pending">—</span>
           </div>
           <div id="tr-stepper" class="stepper"></div>
-          <div id="tr-shipped-note" class="shipped-note" style="display:none;">🚚 الأوردر هيوصلك خلال 3 ل 5 أيام</div>
         </div>
 
         <div id="tr-delivery-guide" class="track-card" style="display:none;">
-          <h2 class="section-title" style="margin-bottom:12px;">💗 تعليمات استلام طلبك من سندورة:</h2>
+          <h2 class="section-title" style="margin-bottom:12px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span>طلبك اتشحن خلاص وبقى في طريقه ليكي!</span>
+          </h2>
           <div class="guide-list">
             <div class="guide-item">
-              <div class="guide-badge">🕘</div>
-              <div class="guide-body">
-                <div class="guide-text">التوصيل من 9 صباحًا لـ 5 مساءً، والجمعة إجازة.</div>
+              <div class="guide-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"></path><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line></svg>
               </div>
-            </div>
-            <div class="guide-item">
-              <div class="guide-badge">📦</div>
               <div class="guide-body">
-                <div class="guide-text"><strong>مدة التوصيل:</strong> خلال 5 أيام من تاريخ الشحن.</div>
-              </div>
-            </div>
-            <div class="guide-item">
-              <div class="guide-badge">📱</div>
-              <div class="guide-body">
-                <div class="guide-text">ضروري يكون تليفونك شغال وفيه شبكة طول فترة التوصيل وتردي على مكالمات المندوب؛ لأن غالبًا مش بيبعت واتساب.</div>
-              </div>
-            </div>
-            <div class="guide-item">
-              <div class="guide-badge">💬</div>
-              <div class="guide-body">
-                <div class="guide-text">هتوصلك رسالة SMS قبل وصول المندوب بحوالي ساعة لـ 3 ساعات.</div>
-              </div>
-            </div>
-            <div class="guide-item">
-              <div class="guide-badge">🎁</div>
-              <div class="guide-body">
-                <div class="guide-text">لا يوجد معاينة قبل الاستلام، وسندورة مسؤولة عن أي تلف أو كسر أثناء الشحن.</div>
-              </div>
-            </div>
-            <div class="guide-item">
-              <div class="guide-badge">🪪</div>
-              <div class="guide-body">
-                <div class="guide-text">لو المندوب طلب البطاقة الشخصية، بلغيه إن فيه ملاحظة على الشحنة: <span class="guide-highlight">التسليم بدون بطاقة</span>.</div>
+                <div class="guide-text"><strong>مدة التوصيل خلال 5 أيام من تاريخ الشحن.</strong></div>
               </div>
             </div>
           </div>
           <div class="guide-final">
-            ❤️ بعد الاستلام مستنيين منك Review عن تجربتك مع سندورة، رأيك يهمنا جدًا!
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            <span>مستنيين رأيك وصوره حلوه لطلب من تصوريك وReview عن تجربتك من سندورة بعد الاستلام.</span>
           </div>
-          <div class="guide-thanks">شكرًا لاختيارك سندورة، نتمنى الطلب يعجبك 🎀</div>
+          <div class="guide-thanks">
+            <span>شكرًا لاختيارك سندورة، نتمنى الطلب يعجبك</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </div>
         </div>
 
         <div class="track-card">
@@ -208,7 +188,7 @@
 
   <script src="/js/shared-helpers.js?v=20261213_v1"></script>
   <script src="/js/api.js?v=20261229_v1"></script>
-  <script src="/js/track.js?v=20261230_v1"></script>
+  <script src="/js/track.js?v=20261230_v3"></script>
 </body>
 
 </html>

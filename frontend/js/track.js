@@ -88,10 +88,6 @@
       `;
     }).join('');
 
-    const shippedNoteEl = document.getElementById('tr-shipped-note');
-    if (shippedNoteEl) {
-      shippedNoteEl.style.display = order.status === 'shipped' ? 'block' : 'none';
-    }
     const deliveryGuideEl = document.getElementById('tr-delivery-guide');
     if (deliveryGuideEl) {
       deliveryGuideEl.style.display = order.status === 'shipped' ? 'block' : 'none';
