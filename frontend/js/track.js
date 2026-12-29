@@ -176,10 +176,98 @@
       } else if (order.paid || Number(order.paidAmount) > 0) {
         deliveryGuideEl.className = 'shipped-hero theme-preparing';
         deliveryGuideEl.innerHTML = `
-          <div class="hero-stage hero-stage-pack" aria-hidden="true">
-            <span class="pack-sparkle sp1">${heartSvg}</span>
-            <span class="pack-sparkle sp2">${sparkleSvg}</span>
-            <img class="pack-sticker" src="/assets/packing-girl.webp" alt="" width="91" height="102" decoding="async">
+          <div class="hero-stage hero-stage-packbox" aria-hidden="true">
+            <svg class="packbox-svg" viewBox="0 0 140 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Ground shadow -->
+              <ellipse class="pb-shadow" cx="70" cy="86" rx="34" ry="4.5" fill="#d8b9a0" opacity=".38"/>
+
+              <!-- Floating hearts & sparkles (celebrate when bow pops!) -->
+              <path class="pb-heart h1" d="M70 28c-1.8-2.6-5.8-1.9-5.8 1.2 0 2.6 3.1 4.4 5.8 6.5 2.7-2.1 5.8-3.9 5.8-6.5 0-3.1-4-3.8-5.8-1.2z" fill="#ec4899"/>
+              <path class="pb-heart h2" d="M44 38c-1.4-2-4.4-1.4-4.4.9 0 2 2.4 3.3 4.4 4.9 2-1.6 4.4-2.9 4.4-4.9 0-2.3-3-2.9-4.4-.9z" fill="#f472b6"/>
+              <path class="pb-heart h3" d="M96 36c-1.3-1.8-4-1.3-4 .8 0 1.8 2.2 3 4 4.5 1.8-1.5 4-2.7 4-4.5 0-2.1-2.7-2.6-4-.8z" fill="#ec4899"/>
+              <path class="pb-spark s1" d="M36 26l1.3 3.6 3.6 1.3-3.6 1.3-1.3 3.6-1.3-3.6-3.6-1.3 3.6-1.3z" fill="#f59e0b"/>
+              <path class="pb-spark s2" d="M104 24l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z" fill="#f59e0b"/>
+
+              <!-- Whole box group (squishes gently on drop + happy bounce on bow) -->
+              <g class="pb-box-wrap">
+                <!-- Back interior wall -->
+                <rect x="38" y="48" width="64" height="36" rx="2.5" fill="#ddb58c" stroke="#76553c" stroke-width="1.9"/>
+
+                <!-- Item 1: Cute pink spiral notebook dropping in -->
+                <g class="pb-item pb-notebook">
+                  <rect x="52" y="10" width="24" height="30" rx="3.5" fill="#f9a8d4" stroke="#76553c" stroke-width="1.8"/>
+                  <rect x="52" y="10" width="5.5" height="30" rx="2" fill="#f472b6" stroke="#76553c" stroke-width="1.4"/>
+                  <!-- White spine rings -->
+                  <line x1="49.5" y1="16" x2="54.5" y2="16" stroke="#76553c" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="49.5" y1="22" x2="54.5" y2="22" stroke="#76553c" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="49.5" y1="28" x2="54.5" y2="28" stroke="#76553c" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="49.5" y1="34" x2="54.5" y2="34" stroke="#76553c" stroke-width="1.6" stroke-linecap="round"/>
+                  <!-- Cute white heart sticker on cover -->
+                  <path d="M66.5 23.8c-1.1-1.6-3.4-1.1-3.4.7 0 1.6 1.9 2.7 3.4 3.9 1.5-1.2 3.4-2.3 3.4-3.9 0-1.8-2.3-2.3-3.4-.7z" fill="#fff"/>
+                </g>
+
+                <!-- Item 2: Cute butter-yellow pencil dropping in -->
+                <g class="pb-item pb-pencil">
+                  <rect x="64" y="6" width="8.5" height="28" rx="1.6" fill="#fde68a" stroke="#76553c" stroke-width="1.7"/>
+                  <!-- Pink eraser + metal ferrule -->
+                  <rect x="64" y="3" width="8.5" height="5.5" rx="2" fill="#f9a8d4" stroke="#76553c" stroke-width="1.5"/>
+                  <rect x="64" y="8" width="8.5" height="3.2" fill="#e2e8f0" stroke="#76553c" stroke-width="1.2"/>
+                  <!-- Pencil wood cone + tip -->
+                  <polygon points="64,34 72.5,34 68.25,42" fill="#f5d0a9" stroke="#76553c" stroke-width="1.5" stroke-linejoin="round"/>
+                  <polygon points="66.8,39 69.7,39 68.25,42" fill="#5c3d2e"/>
+                </g>
+
+                <!-- Item 3: Cute lavender gel pen dropping in -->
+                <g class="pb-item pb-pen">
+                  <rect x="77" y="8" width="7.5" height="28" rx="2.5" fill="#ddd6fe" stroke="#76553c" stroke-width="1.7"/>
+                  <rect x="77" y="8" width="7.5" height="10" rx="2.2" fill="#a78bfa" stroke="#76553c" stroke-width="1.5"/>
+                  <line x1="84.5" y1="10.5" x2="86.5" y2="17" stroke="#76553c" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="80.75" cy="36.5" r="1.6" fill="#76553c"/>
+                </g>
+
+                <!-- Front box wall (hides items cleanly as they drop inside!) -->
+                <rect x="38" y="48" width="64" height="36" rx="3" fill="#f7e2c8" stroke="#76553c" stroke-width="2"/>
+                <!-- Subtle horizontal shading band -->
+                <rect x="39" y="75" width="62" height="8" rx="2" fill="#efd0ae" opacity=".7"/>
+                <!-- Cute subtle corner tape dots / stitch line -->
+                <line x1="38" y1="53" x2="102" y2="53" stroke="#e5c39e" stroke-width="1.2" opacity=".8"/>
+
+                <!-- Left & right top flaps (swing open -> smoothly shut!) -->
+                <g class="pb-flap-l">
+                  <polygon points="38,48 70,48 70,56 38,56" fill="#fcefdf" stroke="#76553c" stroke-width="1.9" stroke-linejoin="round"/>
+                </g>
+                <g class="pb-flap-r">
+                  <polygon points="70,48 102,48 102,56 70,56" fill="#fcefdf" stroke="#76553c" stroke-width="1.9" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Vertical pink satin ribbon wrapping the closed box -->
+                <g class="pb-ribbon-wrap">
+                  <rect x="64" y="47" width="12" height="38" rx="1" fill="#f472b6" stroke="#9d174d" stroke-width="1.4"/>
+                  <line x1="70" y1="48" x2="70" y2="84" stroke="#fbcfe8" stroke-width="1.6" opacity=".75"/>
+                </g>
+                <!-- Horizontal pink satin ribbon band -->
+                <g class="pb-ribbon-h">
+                  <rect x="37.5" y="61" width="65" height="9.5" rx="1" fill="#f472b6" stroke="#9d174d" stroke-width="1.3"/>
+                  <line x1="39" y1="65.7" x2="101" y2="65.7" stroke="#fbcfe8" stroke-width="1.4" opacity=".65"/>
+                </g>
+
+                <!-- Cute plump pink bow popping onto the top! -->
+                <g class="pb-bow">
+                  <!-- Ribbon tails -->
+                  <path d="M68 48l-9 11 5.5-.5L70 50z" fill="#ec4899" stroke="#9d174d" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M72 48l9 11-5.5-.5L70 50z" fill="#ec4899" stroke="#9d174d" stroke-width="1.2" stroke-linejoin="round"/>
+                  <!-- Bow loops -->
+                  <path d="M70 47c-8-12-19-8-17 0 2 6.5 11 4.5 17 0z" fill="#f472b6" stroke="#9d174d" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M70 47c8-12 19-8 17 0-2 6.5-11 4.5-17 0z" fill="#f472b6" stroke="#9d174d" stroke-width="1.6" stroke-linejoin="round"/>
+                  <!-- Inner loop creases -->
+                  <path d="M65.5 46c-4-4-8-3-8.5 0" stroke="#fbcfe8" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M74.5 46c4-4 8-3 8.5 0" stroke="#fbcfe8" stroke-width="1.4" stroke-linecap="round"/>
+                  <!-- Center knot -->
+                  <ellipse cx="70" cy="46.5" rx="4.4" ry="4" fill="#ec4899" stroke="#9d174d" stroke-width="1.5"/>
+                  <ellipse cx="69" cy="45.3" rx="1.6" ry="1" fill="#fbcfe8" opacity=".8"/>
+                </g>
+              </g>
+            </svg>
           </div>
           <h2 class="shipped-hero-title">بنجهزلك طلبك بكل حب دلوقتي!${inlineHeart}</h2>
           <p class="hero-sub">كل قطعة بتتراجع وتتغلف بعناية عشان توصلك بأحلى شكل.</p>

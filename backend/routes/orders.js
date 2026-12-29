@@ -188,6 +188,60 @@ router.get('/track/:token', async (req, res) => {
   }
 });
 
+// POST /api/orders/track/:token/cancel — customer self-cancellation for pending, unpaid orders only
+router.post('/track/:token/cancel', async (req, res) => {
+  try {
+    const token = String(req.params.token || '').trim();
+    if (!isValidTrackingToken(token)) {
+      return res.status(404).json({ error: 'الطلب غير موجود أو الرابط غير صالح' });
+    }
+
+    // Atomic transition prevents double stock restoration on concurrent requests
+    const updated = await Order.findOneAndUpdate(
+      {
+        trackingToken: { $eq: token },
+        status: 'pending',
+        paid: { $ne: true },
+        $or: [{ paidAmount: { $exists: false } }, { paidAmount: null }, { paidAmount: { $lte: 0 } }]
+      },
+      { $set: { status: 'cancelled' } },
+      { returnDocument: 'after' }
+    );
+
+    if (!updated) {
+      const existing = await Order.findOne({ trackingToken: { $eq: token } }).lean();
+      if (!existing) {
+        return res.status(404).json({ error: 'الطلب غير موجود أو الرابط غير صالح' });
+      }
+      if (existing.status === 'cancelled') {
+        return res.json({ message: 'Order already cancelled', order: buildPublicTrackingPayload(existing) });
+      }
+      return res.status(409).json({ error: 'لا يمكن إلغاء الطلب بعد تأكيد الدفع أو بدء التجهيز، يرجى التواصل معنا عبر واتساب.' });
+    }
+
+    for (const item of updated.items) {
+      try {
+        await adjustStock(item.productId, item.selectedOptions, item.quantity);
+      } catch (stockErr) {
+        console.error(`[Inventory] Failed to restore stock on self-cancel for ${item.productId}:`, stockErr.message);
+      }
+    }
+
+    res.json({ message: 'Order cancelled', order: buildPublicTrackingPayload(updated.toObject()) });
+
+    (async () => {
+      try {
+        await sendWebhook('order.cancelled', updated.toObject());
+      } catch (whErr) {
+        console.error('[Webhook] Self-cancel background fail:', whErr.message);
+      }
+    })();
+  } catch (err) {
+    console.error('Order self-cancel error:', err);
+    res.status(500).json({ error: 'Failed to cancel order' });
+  }
+});
+
 // GET /api/orders/public/:orderId — single order (public for storefront)
 router.get('/public/:orderId', async (req, res) => {
   try {

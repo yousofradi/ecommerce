@@ -72,13 +72,26 @@
     .hero-sparkle.s1{top:4px;right:48px;animation-delay:.1s}
     .hero-sparkle.s2{bottom:8px;left:50px;color:#ec4899;width:10px;height:10px;animation-delay:.7s}
     .hero-sparkle.s3{top:10px;left:58px;width:9px;height:9px;animation-delay:1.2s}
-    /* Preparing: kawaii girl packing products sticker with gentle float & sparkles */
-    .hero-stage-pack{width:136px;height:106px;margin:0 auto 6px}
-    .pack-sticker{width:91px;height:102px;display:block;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(145,108,79,.16));transform-origin:center bottom;animation:stickerFloat 3s ease-in-out infinite}
-    .pack-sparkle{position:absolute;pointer-events:none;width:11px;height:11px;animation:sparkleTwinkle 2s ease-in-out infinite}
-    .pack-sparkle svg{width:100%;height:100%;display:block}
-    .pack-sparkle.sp1{top:6px;right:12px;color:#ec4899}
-    .pack-sparkle.sp2{top:14px;left:14px;width:10px;height:10px;color:#f59e0b;animation-delay:.9s}
+    /* Preparing: notebook & pens drop into box -> flaps close -> pink ribbon & bow -> hearts burst */
+    .hero-stage-packbox{width:160px;height:96px;margin:0 auto 6px}
+    .packbox-svg{width:146px;height:96px;display:block;overflow:visible}
+    .pb-shadow{transform-origin:70px 86px;animation:pbShadow 5.2s ease-in-out infinite}
+    .pb-box-wrap{transform-origin:70px 84px;animation:pbBoxBounce 5.2s ease-in-out infinite}
+    .pb-item{opacity:0}
+    .pb-notebook{transform-origin:64px 25px;animation:pbDropNote 5.2s ease-in-out infinite}
+    .pb-pencil{transform-origin:68px 22px;animation:pbDropPencil 5.2s ease-in-out infinite}
+    .pb-pen{transform-origin:81px 22px;animation:pbDropPen 5.2s ease-in-out infinite}
+    .pb-flap-l{transform-origin:38px 48px;animation:pbFlapL 5.2s ease-in-out infinite}
+    .pb-flap-r{transform-origin:102px 48px;animation:pbFlapR 5.2s ease-in-out infinite}
+    .pb-ribbon-wrap{transform-origin:70px 85px;animation:pbRibbonV 5.2s ease-out infinite}
+    .pb-ribbon-h{transform-origin:70px 66px;animation:pbRibbonH 5.2s ease-out infinite}
+    .pb-bow{transform-origin:70px 47px;animation:pbBowPop 5.2s cubic-bezier(.34,1.56,.64,1) infinite}
+    .pb-heart,.pb-spark{opacity:0}
+    .pb-heart.h1{transform-origin:70px 30px;animation:pbHeart1 5.2s ease-out infinite}
+    .pb-heart.h2{transform-origin:44px 40px;animation:pbHeart2 5.2s ease-out infinite}
+    .pb-heart.h3{transform-origin:96px 38px;animation:pbHeart3 5.2s ease-out infinite}
+    .pb-spark.s1{transform-origin:36px 31px;animation:pbSpark1 5.2s ease-in-out infinite}
+    .pb-spark.s2{transform-origin:104px 28px;animation:pbSpark2 5.2s ease-in-out infinite}
     /* Ready: parcel hopping with sliding forward arrows */
     .ready-scene{position:relative;display:flex;align-items:center;justify-content:center;gap:14px}
     .ready-parcel{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#dbeafe,#fff);border:2px solid #93c5fd;color:#1d4ed8;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(37,99,235,.15);animation:parcelHop 1.4s ease-in-out infinite}
@@ -138,9 +151,92 @@
       0%,100%{opacity:.2;transform:scale(.6) rotate(0deg)}
       50%{opacity:1;transform:scale(1.15) rotate(25deg)}
     }
-    @keyframes stickerFloat{
-      0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}
-      50%{transform:translateY(-5px) rotate(1.2deg) scale(1.03)}
+    @keyframes pbShadow{
+      0%,94%,100%{transform:scaleX(1);opacity:.38}
+      24%,38%,46%{transform:scaleX(1.06);opacity:.44}
+      72%{transform:scaleX(.85);opacity:.26}
+      80%{transform:scaleX(1.06);opacity:.42}
+    }
+    @keyframes pbBoxBounce{
+      0%,20%,28%,36%,43%,50%,67%,84%,94%,100%{transform:translateY(0) scale(1,1);opacity:1}
+      24%{transform:translateY(0) scale(1.04,.94)}
+      40%{transform:translateY(0) scale(1.035,.95)}
+      46%{transform:translateY(0) scale(1.03,.96)}
+      72%{transform:translateY(-7px) scale(.97,1.04)}
+      79%{transform:translateY(0) scale(1.045,.94)}
+      97%{opacity:0}
+    }
+    @keyframes pbDropNote{
+      0%,4%{transform:translate(-14px,-26px) rotate(-18deg);opacity:0}
+      10%{transform:translate(-6px,-10px) rotate(-10deg);opacity:1}
+      22%{transform:translate(0,22px) rotate(-2deg);opacity:1}
+      27%,100%{transform:translate(0,30px) rotate(0deg);opacity:0}
+    }
+    @keyframes pbDropPencil{
+      0%,20%{transform:translate(14px,-26px) rotate(24deg);opacity:0}
+      26%{transform:translate(6px,-8px) rotate(16deg);opacity:1}
+      38%{transform:translate(0,24px) rotate(8deg);opacity:1}
+      43%,100%{transform:translate(0,32px) rotate(6deg);opacity:0}
+    }
+    @keyframes pbDropPen{
+      0%,28%{transform:translate(18px,-24px) rotate(20deg);opacity:0}
+      34%{transform:translate(8px,-6px) rotate(10deg);opacity:1}
+      45%{transform:translate(0,24px) rotate(-4deg);opacity:1}
+      50%,100%{transform:translate(0,32px) rotate(-2deg);opacity:0}
+    }
+    @keyframes pbFlapL{
+      0%,48%{transform:rotate(-132deg)}
+      60%,95%{transform:rotate(0deg)}
+      100%{transform:rotate(-132deg)}
+    }
+    @keyframes pbFlapR{
+      0%,48%{transform:rotate(132deg)}
+      60%,95%{transform:rotate(0deg)}
+      100%{transform:rotate(132deg)}
+    }
+    @keyframes pbRibbonV{
+      0%,58%{transform:scaleY(0);opacity:0}
+      60%{opacity:1}
+      69%,95%{transform:scaleY(1);opacity:1}
+      100%{transform:scaleY(0);opacity:0}
+    }
+    @keyframes pbRibbonH{
+      0%,56%{transform:scaleX(0);opacity:0}
+      58%{opacity:1}
+      67%,95%{transform:scaleX(1);opacity:1}
+      100%{transform:scaleX(0);opacity:0}
+    }
+    @keyframes pbBowPop{
+      0%,64%{transform:scale(0) rotate(-14deg);opacity:0}
+      72%{transform:scale(1.18) rotate(5deg);opacity:1}
+      78%,95%{transform:scale(1) rotate(0deg);opacity:1}
+      100%{transform:scale(0);opacity:0}
+    }
+    @keyframes pbHeart1{
+      0%,69%{transform:translateY(14px) scale(.3);opacity:0}
+      78%{opacity:1;transform:translateY(-8px) scale(1.08)}
+      92%{opacity:0;transform:translateY(-24px) scale(.9)}
+      100%{opacity:0}
+    }
+    @keyframes pbHeart2{
+      0%,72%{transform:translate(10px,14px) scale(.3) rotate(-14deg);opacity:0}
+      81%{opacity:1;transform:translate(-6px,-6px) scale(1.05) rotate(-10deg)}
+      94%{opacity:0;transform:translate(-14px,-20px) scale(.85) rotate(-6deg)}
+      100%{opacity:0}
+    }
+    @keyframes pbHeart3{
+      0%,74%{transform:translate(-10px,14px) scale(.3) rotate(14deg);opacity:0}
+      83%{opacity:1;transform:translate(6px,-6px) scale(1.05) rotate(10deg)}
+      95%{opacity:0;transform:translate(14px,-20px) scale(.85) rotate(6deg)}
+      100%{opacity:0}
+    }
+    @keyframes pbSpark1{
+      0%,70%,92%,100%{transform:scale(.2) rotate(0deg);opacity:0}
+      80%{transform:scale(1.15) rotate(28deg);opacity:1}
+    }
+    @keyframes pbSpark2{
+      0%,73%,94%,100%{transform:scale(.2) rotate(0deg);opacity:0}
+      83%{transform:scale(1.15) rotate(-28deg);opacity:1}
     }
     @keyframes parcelHop{
       0%,100%{transform:translateY(0) rotate(0deg)}
@@ -156,8 +252,10 @@
     }
     @media(prefers-reduced-motion:reduce){
       .shipped-road,.shipped-truck-wrap,.shipped-truck-svg,.truck-speed span,.truck-heart-puff,
-      .clock-orb,.clock-orb svg,.hero-sparkle,.pack-sticker,.pack-sparkle,
+      .clock-orb,.clock-orb svg,.hero-sparkle,.pb-shadow,.pb-box-wrap,.pb-item,.pb-flap-l,.pb-flap-r,.pb-ribbon-wrap,.pb-ribbon-h,.pb-bow,.pb-heart,.pb-spark,
       .ready-parcel,.ready-arrows svg,.cancel-orb{animation:none!important}
+      .pb-bow,.pb-ribbon-wrap,.pb-ribbon-h{opacity:1;transform:none}
+      .pb-heart.h1{opacity:1;transform:translateY(-6px)}
       .shipped-truck-wrap{transform:none;opacity:1}
       .ready-arrows svg{opacity:.8}
     }
@@ -289,7 +387,7 @@
 
   <script src="/js/shared-helpers.js?v=20261213_v1"></script>
   <script src="/js/api.js?v=20261229_v1"></script>
-  <script src="/js/track.js?v=20261230_v10"></script>
+  <script src="/js/track.js?v=20261230_v11"></script>
 </body>
 
 </html>

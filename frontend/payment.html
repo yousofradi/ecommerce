@@ -33,6 +33,21 @@
     .notes-input:focus { outline: none; border-color: var(--primary, var(--primary)); }
     .confirm-btn { width: 100%; background: var(--primary, var(--primary)); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
     .confirm-btn:hover { background: var(--primary-hover, #7a5a41); }
+    .secondary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-pay-later, .btn-cancel-order { padding: 10px 8px; border-radius: 10px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.2s; background: #fff; }
+    .btn-pay-later { border: 1.5px solid #cbd5e1; color: #334155; }
+    .btn-pay-later:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-cancel-order { border: 1.5px solid #fecaca; color: #dc2626; }
+    .btn-cancel-order:hover { background: #fef2f2; border-color: #fca5a5; }
+    .cancel-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .cancel-modal-backdrop.open { display: flex; }
+    .cancel-modal { width: 100%; max-width: 340px; background: #fff; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); }
+    .cancel-modal h3 { margin: 0 0 6px; font-size: 1.05rem; color: #1e293b; }
+    .cancel-modal p { margin: 0 0 16px; font-size: 0.88rem; color: #64748b; line-height: 1.5; }
+    .cancel-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cancel-modal-confirm { background: #dc2626; color: #fff; border: none; border-radius: 10px; padding: 10px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .cancel-modal-confirm:disabled { opacity: 0.65; cursor: not-allowed; }
+    .cancel-modal-back { background: #f1f5f9; color: #334155; border: none; border-radius: 10px; padding: 10px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     .custom-file-upload {
       width: 100%;
       height: 120px;
@@ -88,6 +103,10 @@
         <textarea class="notes-input" id="transfer-notes" placeholder="أو اسم المحول..." rows="2"></textarea>
         
         <button class="confirm-btn" onclick="submitTransferInfo()" id="submit-btn">تأكيد وإرسال عبر الواتساب</button>
+        <div class="secondary-actions">
+          <button type="button" class="btn-pay-later" id="pay-later-btn" onclick="payLater()">الدفع لاحقًا</button>
+          <button type="button" class="btn-cancel-order" id="cancel-order-btn" onclick="openCancelModal()">إلغاء الطلب</button>
+        </div>
       </div>
       
       <div style="padding-top:10px; border-top:1px solid #f1f5f9; text-align:right;">
@@ -95,6 +114,17 @@
       </div>
     </div>
   </main>
+
+  <div class="cancel-modal-backdrop" id="cancel-modal" onclick="if (event.target === this) closeCancelModal()">
+    <div class="cancel-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title">
+      <h3 id="cancel-modal-title">تأكيد إلغاء الطلب</h3>
+      <p>هل أنتِ متأكدة من إلغاء هذا الطلب؟ لن يتم تجهيزه بعد الإلغاء.</p>
+      <div class="cancel-modal-actions">
+        <button type="button" class="cancel-modal-confirm" id="cancel-confirm-btn" onclick="confirmCancelOrder()">نعم، إلغاء الطلب</button>
+        <button type="button" class="cancel-modal-back" id="cancel-back-btn" onclick="closeCancelModal()">تراجع</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/shared-helpers.js?v=20261213_v1"></script>
   <script src="js/api.js"></script>
@@ -276,6 +306,65 @@
         alert(err.message || 'حدث خطأ أثناء إرسال البيانات. يرجى المحاولة مرة أخرى.');
         btn.disabled = false;
         btn.textContent = 'تأكيد وإرسال عبر الواتساب';
+      }
+    }
+
+    function getTrackingUrl() {
+      if (currentOrder && currentOrder.trackingToken) {
+        return `/track/${encodeURIComponent(currentOrder.trackingToken)}`;
+      }
+      if (currentOrder && currentOrder.orderId) {
+        return `order-success?id=${encodeURIComponent(currentOrder.orderId)}`;
+      }
+      return 'index';
+    }
+
+    function payLater() {
+      if (!currentOrder) return;
+      window.location.replace(getTrackingUrl());
+    }
+
+    function openCancelModal() {
+      if (!currentOrder) return;
+      document.getElementById('cancel-modal').classList.add('open');
+    }
+
+    function closeCancelModal() {
+      document.getElementById('cancel-modal').classList.remove('open');
+    }
+
+    async function confirmCancelOrder() {
+      if (!currentOrder) return;
+      const token = currentOrder.trackingToken || '';
+      if (!token) {
+        alert('تعذر إلغاء الطلب تلقائيًا، يرجى التواصل معنا عبر واتساب.');
+        closeCancelModal();
+        return;
+      }
+
+      const confirmBtn = document.getElementById('cancel-confirm-btn');
+      const backBtn = document.getElementById('cancel-back-btn');
+      confirmBtn.disabled = true;
+      backBtn.disabled = true;
+      confirmBtn.textContent = 'جاري الإلغاء...';
+
+      try {
+        const res = await fetch(`${API_BASE}/orders/track/${encodeURIComponent(token)}/cancel`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'تعذر إلغاء الطلب. يرجى المحاولة مرة أخرى.');
+        }
+
+        sessionStorage.setItem('submittedTransfer_' + currentOrder.orderId, '1');
+        window.location.replace(`/track/${encodeURIComponent(token)}`);
+      } catch (err) {
+        alert(err.message || 'حدث خطأ أثناء إلغاء الطلب.');
+        confirmBtn.disabled = false;
+        backBtn.disabled = false;
+        confirmBtn.textContent = 'نعم، إلغاء الطلب';
       }
     }
 
