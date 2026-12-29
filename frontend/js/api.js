@@ -770,7 +770,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Inject or reuse sticky category bar globally
-  const excludedPaths = ['/cart', '/checkout', '/order-success'];
+  const excludedPaths = ['/cart', '/checkout', '/order-success', '/track', '/payment'];
   const isExcluded = excludedPaths.some(p => window.location.pathname.includes(p));
   const header = document.querySelector('.store-header');
   if (header && !isExcluded) {

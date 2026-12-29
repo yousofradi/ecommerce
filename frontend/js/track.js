@@ -51,7 +51,8 @@
   }
 
   function renderOrder(order) {
-    document.getElementById('tr-order-id').textContent = order.orderId || '—';
+    const displayOrderId = String(order.orderId || '').replace(/^Order-/i, '') || '—';
+    document.getElementById('tr-order-id').textContent = displayOrderId;
     const createdStr = formatDateAr(order.createdAt);
     document.getElementById('tr-order-date').textContent = createdStr ? `تاريخ الطلب: ${createdStr}` : '';
 
@@ -122,8 +123,10 @@
     }
     if (order.status !== 'cancelled') {
       if (Number(order.remainingAmount) > 0) {
-        const feeNote = Number(order.codFee) > 0 ? ` (شامل ${formatPrice(order.codFee)} رسوم تحصيل)` : '';
-        summaryRows.push(`<div class="sum-row cod"><span>المتبقي عند الاستلام${esc(feeNote)}</span><span>${esc(formatPrice(order.displayRemaining))}</span></div>`);
+        const feeNote = Number(order.codFee) > 0
+          ? `<div class="cod-note">شامل رسوم تحصيل ${esc(formatPrice(order.codFee))}</div>`
+          : '';
+        summaryRows.push(`<div class="sum-row cod"><div class="cod-main"><span>المتبقي عند الاستلام</span><span class="cod-amount">${esc(formatPrice(order.displayRemaining))}</span></div>${feeNote}</div>`);
       } else {
         summaryRows.push(`<div class="sum-row paid"><span>حالة الدفع</span><span>مدفوع بالكامل</span></div>`);
       }

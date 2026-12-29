@@ -252,11 +252,6 @@
           waMessage += `صورة التحويل : ${transferScreenshotUrl}\n\n`;
         }
         waMessage += `يرجى مراجعة التحويل وتأكيد الطلب`;
-        const trackingLink = currentOrder.trackingShortUrl
-          || (currentOrder.trackingToken ? `${window.location.origin}/track/${encodeURIComponent(currentOrder.trackingToken)}` : '');
-        if (trackingLink) {
-          waMessage += `\n\nرابط تتبع الطلب: ${trackingLink}`;
-        }
         
         sessionStorage.setItem('waMessage_' + currentOrder.orderId, waMessage);
         window.location.href = `order-success?id=${currentOrder.orderId}&autoWa=1`;
