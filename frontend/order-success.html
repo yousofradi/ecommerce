@@ -60,6 +60,7 @@
               <span id="track-status-badge" style="background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:700;">في انتظار تأكيد الدفع</span>
             </div>
             <div id="order-tracking-steps" style="display:flex; justify-content:space-between; gap:6px; position:relative; margin-bottom:14px;"></div>
+            <div id="order-shipped-note" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-size:0.86rem; font-weight:700; text-align:center;"> الأوردر هيوصلك خلال 3 ل 5 أيام</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <a id="open-tracking-btn" href="#" class="btn"
                 style="flex:1; min-width:140px; background:var(--primary, #916c4f); color:#fff; border:none; border-radius:8px; padding:10px 12px; font-size:0.9rem; font-weight:700; display:inline-flex; justify-content:center; align-items:center; gap:6px; text-decoration:none;">
@@ -294,6 +295,11 @@
               <div style="font-size:0.74rem; font-weight:700; color:${(s.done || s.active || s.cancelled) ? '#1e293b' : '#64748b'};">${s.label}</div>
             </div>`;
           }).join('');
+
+          const orderShippedNote = document.getElementById('order-shipped-note');
+          if (orderShippedNote) {
+            orderShippedNote.style.display = isShipped ? 'block' : 'none';
+          }
 
           if (openTrackBtn) {
             openTrackBtn.href = trackingToken ? `/track/${encodeURIComponent(trackingToken)}` : trackingUrl;

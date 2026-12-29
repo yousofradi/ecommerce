@@ -88,6 +88,15 @@
       `;
     }).join('');
 
+    const shippedNoteEl = document.getElementById('tr-shipped-note');
+    if (shippedNoteEl) {
+      shippedNoteEl.style.display = order.status === 'shipped' ? 'block' : 'none';
+    }
+    const deliveryGuideEl = document.getElementById('tr-delivery-guide');
+    if (deliveryGuideEl) {
+      deliveryGuideEl.style.display = order.status === 'shipped' ? 'block' : 'none';
+    }
+
     // Items
     const items = Array.isArray(order.items) ? order.items : [];
     const itemsEl = document.getElementById('tr-items');
@@ -201,6 +210,21 @@
           const msg = `مرحباً، أستفسر عن طلبي رقم: ${displayId}`;
           waBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
           waBtn.style.display = 'inline-flex';
+
+          // Auto-open WhatsApp once after payment submission while keeping /track/<token> in history
+          const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get('autoWa') === '1') {
+            const pendingKey = 'waMessage_' + order.orderId;
+            const pendingMsg = sessionStorage.getItem(pendingKey);
+            sessionStorage.removeItem(pendingKey);
+            window.history.replaceState({}, '', window.location.pathname);
+            if (pendingMsg) {
+              const autoWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(pendingMsg)}`;
+              setTimeout(() => {
+                window.location.href = autoWaUrl;
+              }, 300);
+            }
+          }
         }
       }
     } catch (err) {

@@ -115,6 +115,12 @@
 
         if (!currentOrder) { window.location.href = 'index'; return; }
 
+        // If the customer already submitted transfer info and came back from WhatsApp, redirect straight to tracking
+        if (sessionStorage.getItem('submittedTransfer_' + currentOrder.orderId) === '1' && currentOrder.trackingToken) {
+          window.location.replace(`/track/${encodeURIComponent(currentOrder.trackingToken)}`);
+          return;
+        }
+
         document.getElementById('order-id-display').textContent = `رقم الطلب: #${currentOrder.orderId}`;
         document.getElementById('order-total-display').textContent = `المبلغ الإجمالي: ${formatPrice(currentOrder.totalPrice)}`;
         document.getElementById('global-payment-notes').textContent = storeSettings.paymentNotes || 'يرجى إتمام عملية التحويل لتأكيد الطلب.';
@@ -222,6 +228,9 @@
         if (!updateRes.ok) {
           throw new Error('فشل حفظ تفاصيل الدفع');
         }
+        const updateData = await updateRes.json().catch(() => ({}));
+        const savedOrder = (updateData && updateData.order) ? updateData.order : currentOrder;
+        const trackingToken = savedOrder.trackingToken || currentOrder.trackingToken || '';
 
         // Prepare WhatsApp message
         const subtotal = (currentOrder.items || []).reduce((acc, item) => acc + (item.finalPrice || 0), 0) || (currentOrder.totalPrice - (currentOrder.shippingFee || 0));
@@ -248,13 +257,17 @@
         if (notes) {
           waMessage += `ملاحظات التحويل : ${notes}\n\n`;
         }
-        if (transferScreenshotUrl) {
-          waMessage += `صورة التحويل : ${transferScreenshotUrl}\n\n`;
-        }
         waMessage += `يرجى مراجعة التحويل وتأكيد الطلب`;
         
+        sessionStorage.setItem('submittedTransfer_' + currentOrder.orderId, '1');
         sessionStorage.setItem('waMessage_' + currentOrder.orderId, waMessage);
-        window.location.href = `order-success?id=${currentOrder.orderId}&autoWa=1`;
+
+        // Replace history so returning from WhatsApp lands on the order tracking page (not payment.html)
+        if (trackingToken) {
+          window.location.replace(`/track/${encodeURIComponent(trackingToken)}?autoWa=1`);
+        } else {
+          window.location.replace(`order-success?id=${currentOrder.orderId}&autoWa=1`);
+        }
       } catch (err) {
         console.error(err);
         alert(err.message || 'حدث خطأ أثناء إرسال البيانات. يرجى المحاولة مرة أخرى.');
@@ -262,6 +275,12 @@
         btn.textContent = 'تأكيد وإرسال عبر الواتساب';
       }
     }
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && currentOrder && sessionStorage.getItem('submittedTransfer_' + currentOrder.orderId) === '1' && currentOrder.trackingToken) {
+        window.location.replace(`/track/${encodeURIComponent(currentOrder.trackingToken)}`);
+      }
+    });
 
     init();
   </script>
