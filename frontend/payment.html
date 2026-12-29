@@ -260,6 +260,9 @@
         waMessage += `يرجى مراجعة التحويل وتأكيد الطلب`;
         
         sessionStorage.setItem('submittedTransfer_' + currentOrder.orderId, '1');
+        if (transferScreenshotUrl) {
+          sessionStorage.setItem('hasScreenshot_' + currentOrder.orderId, '1');
+        }
         sessionStorage.setItem('waMessage_' + currentOrder.orderId, waMessage);
 
         // Replace history so returning from WhatsApp lands on the order tracking page (not payment.html)

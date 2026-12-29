@@ -167,6 +167,7 @@ function buildPublicTrackingPayload(order) {
     status: order.status || 'pending',
     paid: Boolean(order.paid) || (totalPrice > 0 && paidAmount >= totalPrice),
     paidAmount,
+    hasTransferScreenshot: Boolean(order.transferScreenshot && String(order.transferScreenshot).trim()),
     remainingAmount,
     codFee,
     displayRemaining,

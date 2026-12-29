@@ -43,11 +43,39 @@
   }
 
   function getStatusMeta(order) {
-    if (order.status === 'cancelled') return { text: 'تم إلغاء الطلب', cls: 'cancelled' };
-    if (order.status === 'shipped') return { text: 'تم الشحن', cls: 'shipped' };
-    if (order.status === 'ready') return { text: 'جاري الشحن', cls: 'ready' };
-    if (order.paid || Number(order.paidAmount) > 0) return { text: 'جاري التجهيز', cls: 'paid' };
-    return { text: 'في انتظار تأكيد الدفع', cls: 'pending' };
+    if (order.status === 'cancelled') {
+      return {
+        text: 'تم إلغاء الطلب',
+        cls: 'cancelled',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
+      };
+    }
+    if (order.status === 'shipped') {
+      return {
+        text: 'تم الشحن',
+        cls: 'shipped',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>'
+      };
+    }
+    if (order.status === 'ready') {
+      return {
+        text: 'جاري الشحن',
+        cls: 'ready',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+      };
+    }
+    if (order.paid || Number(order.paidAmount) > 0) {
+      return {
+        text: 'جاري التجهيز',
+        cls: 'paid',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>'
+      };
+    }
+    return {
+      text: 'في انتظار تأكيد الدفع',
+      cls: 'pending',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+    };
   }
 
   function renderOrder(order) {
@@ -58,7 +86,7 @@
 
     const meta = getStatusMeta(order);
     const pill = document.getElementById('tr-status-pill');
-    pill.textContent = meta.text;
+    pill.innerHTML = `${meta.icon}<span>${esc(meta.text)}</span>`;
     pill.className = `status-pill ${meta.cls}`;
 
     // Timeline stepper
@@ -131,11 +159,6 @@
             </div>
           </div>
           <h2 class="shipped-hero-title">طلبك جاهز ومستني شركة الشحن!${inlineHeart}</h2>
-          <div class="shipped-eta-pill pill-ready">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            <span>تم التجهيز والتغليف بالكامل</span>
-          </div>
-          <p class="hero-sub">أول ما الطلب يطلع مع شركة الشحن هتلاقي حالة التتبع اتحدثت تلقائيًا هنا.</p>
           <div class="shipped-divider"></div>
           <div class="shipped-thanks"><span>شكرًا لصبرك وثقتك في سندورة</span>${heartSvg}</div>
         `;
@@ -148,32 +171,29 @@
             </div>
           </div>
           <h2 class="shipped-hero-title">تم إلغاء الطلب</h2>
-          <p class="hero-sub">لو الإلغاء تم بالخطأ أو عندك أي استفسار تواصلي معانا على واتساب وهنساعدك فورًا.</p>
+          <p class="hero-sub hero-sub-xl">لو الإلغاء تم بالخطأ أو عندك أي استفسار تواصلي معانا على واتساب وهنساعدك فورًا.</p>
         `;
       } else if (order.paid || Number(order.paidAmount) > 0) {
         deliveryGuideEl.className = 'shipped-hero theme-preparing';
         deliveryGuideEl.innerHTML = `
-          <div class="hero-stage" aria-hidden="true">
-            <div class="gift-scene">
-              <div class="pop-heart h1">${heartSvg}</div>
-              <div class="pop-heart h2">${sparkleSvg}</div>
-              <div class="pop-heart h3">${heartSvg}</div>
-              <div class="gift-shadow"></div>
-              <div class="gift-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12" fill="#fce7f3"></polyline><rect x="2" y="7" width="20" height="5" rx="1" fill="#fff"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="#fce7f3"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="#fce7f3"></path></svg>
-              </div>
-            </div>
+          <div class="hero-stage hero-stage-pack" aria-hidden="true">
+            <span class="pack-sparkle sp1">${heartSvg}</span>
+            <span class="pack-sparkle sp2">${sparkleSvg}</span>
+            <img class="pack-sticker" src="/assets/packing-girl.webp" alt="" width="91" height="102" decoding="async">
           </div>
           <h2 class="shipped-hero-title">بنجهزلك طلبك بكل حب دلوقتي!${inlineHeart}</h2>
-          <div class="shipped-eta-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
-            <span>تم تأكيد الدفع وجاري التجهيز والتغليف</span>
-          </div>
           <p class="hero-sub">كل قطعة بتتراجع وتتغلف بعناية عشان توصلك بأحلى شكل.</p>
           <div class="shipped-divider"></div>
           <div class="shipped-thanks"><span>شكرًا لاختيارك سندورة</span>${heartSvg}</div>
         `;
       } else {
+        const hasScreenshot = typeof order.hasTransferScreenshot === 'boolean'
+          ? order.hasTransferScreenshot
+          : (order.orderId && sessionStorage.getItem('hasScreenshot_' + order.orderId) === '1');
+        const pendingSubText = hasScreenshot
+          ? 'وصلنا اسكرين التحويل فريق سندورة هيراجعه ويأكدلك الطلب ونبدأ بتجهيزه فورًا.'
+          : 'لو حولتي المبلغ فريق سندورة هيراجعه ويأكدلك الطلب ونبدأ بتجهيزه فورًا.';
+        const pendingSubCls = hasScreenshot ? 'hero-sub hero-sub-xl' : 'hero-sub hero-sub-long';
         deliveryGuideEl.className = 'shipped-hero theme-pending';
         deliveryGuideEl.innerHTML = `
           <div class="hero-stage" aria-hidden="true">
@@ -185,11 +205,7 @@
             </div>
           </div>
           <h2 class="shipped-hero-title">استلمنا طلبك وهنراجعه حالاً!${inlineHeart}</h2>
-          <div class="shipped-eta-pill pill-pending">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>في انتظار تأكيد الدفع</span>
-          </div>
-          <p class="hero-sub">لو حولتي المبلغ فريق سندورة هيراجعه ويأكدلك الطلب وتبدأ رحلة تجهيزه فورًا.</p>
+          <p class="${pendingSubCls}">${pendingSubText}</p>
           <div class="shipped-divider"></div>
           <div class="shipped-thanks"><span>شكرًا لثقتك في سندورة</span>${heartSvg}</div>
         `;

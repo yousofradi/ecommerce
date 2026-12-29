@@ -23,15 +23,21 @@
     .store-logo-img{height:44px;width:44px;display:block}
     .track-wrap{padding:24px 0 48px}
     .track-card{position:relative;overflow:hidden;background:linear-gradient(155deg,#fff 0%,#fffbf7 58%,#fdf4f8 100%);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 10px 26px -14px rgba(145,108,79,.2),0 2px 6px rgba(219,39,119,.05)}
-    .track-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-    .track-title{font-size:1.2rem;font-weight:800;color:var(--text-main)}
-    .track-meta{font-size:.85rem;color:var(--text-muted);margin-top:2px}
-    .status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:700;white-space:nowrap}
-    .status-pill.pending{background:#fef3c7;color:#92400e}
-    .status-pill.paid{background:#dcfce7;color:#166534}
-    .status-pill.ready{background:#dbeafe;color:#1e40af}
-    .status-pill.shipped{background:#ecfdf5;color:#065f46}
-    .status-pill.cancelled{background:#fee2e2;color:#991b1b}
+    .track-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;margin-bottom:18px}
+    .track-title{grid-column:1;grid-row:1;font-size:1.2rem;font-weight:800;color:var(--text-main);white-space:nowrap}
+    .track-meta{grid-column:1 / -1;grid-row:2;font-size:.85rem;color:var(--text-muted)}
+    .status-pill{grid-column:2;grid-row:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 13px;border-radius:999px;background:#fff;border:1px solid #eadbce;font-size:.82rem;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(145,108,79,.08)}
+    .status-pill svg{width:15px;height:15px;flex-shrink:0}
+    .status-pill.pending{border-color:#fde68a;color:#92400e}
+    .status-pill.pending svg{color:#d97706}
+    .status-pill.paid{border-color:#eadbce;color:var(--primary-dark)}
+    .status-pill.paid svg{color:var(--primary)}
+    .status-pill.ready{border-color:#bfdbfe;color:#1e40af}
+    .status-pill.ready svg{color:#2563eb}
+    .status-pill.shipped{border-color:#a7f3d0;color:#065f46}
+    .status-pill.shipped svg{color:#059669}
+    .status-pill.cancelled{border-color:#fecaca;color:#991b1b}
+    .status-pill.cancelled svg{color:#dc2626}
     .stepper{display:flex;justify-content:space-between;position:relative;gap:8px;margin-top:8px}
     .step{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
     .step:not(:last-child)::after{content:'';position:absolute;top:17.5px;right:50%;left:calc(-50% - 8px);height:3px;background:#f0dde6;z-index:0;transition:background .25s ease}
@@ -66,15 +72,13 @@
     .hero-sparkle.s1{top:4px;right:48px;animation-delay:.1s}
     .hero-sparkle.s2{bottom:8px;left:50px;color:#ec4899;width:10px;height:10px;animation-delay:.7s}
     .hero-sparkle.s3{top:10px;left:58px;width:9px;height:9px;animation-delay:1.2s}
-    /* Preparing: bouncing gift box with popping pink hearts */
-    .gift-scene{position:relative;width:64px;height:52px;display:flex;align-items:flex-end;justify-content:center}
-    .gift-shadow{position:absolute;bottom:2px;width:34px;height:6px;border-radius:50%;background:rgba(145,108,79,.18);animation:shadowScale 1.2s ease-in-out infinite}
-    .gift-box{position:relative;z-index:1;color:#916c4f;width:38px;height:38px;margin-bottom:5px;animation:giftBounce 1.2s cubic-bezier(.34,1.56,.64,1) infinite}
-    .gift-box svg{width:38px;height:38px;display:block}
-    .pop-heart{position:absolute;color:#ec4899;opacity:0;pointer-events:none}
-    .pop-heart.h1{width:11px;height:11px;bottom:28px;right:14px;animation:popUp1 2.2s ease-out infinite}
-    .pop-heart.h2{width:9px;height:9px;bottom:30px;left:14px;color:#f59e0b;animation:popUp2 2.2s ease-out .7s infinite}
-    .pop-heart.h3{width:10px;height:10px;bottom:32px;left:50%;margin-left:-5px;color:#f472b6;animation:popUp3 2.2s ease-out 1.3s infinite}
+    /* Preparing: kawaii girl packing products sticker with gentle float & sparkles */
+    .hero-stage-pack{width:136px;height:106px;margin:0 auto 6px}
+    .pack-sticker{width:91px;height:102px;display:block;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(145,108,79,.16));transform-origin:center bottom;animation:stickerFloat 3s ease-in-out infinite}
+    .pack-sparkle{position:absolute;pointer-events:none;width:11px;height:11px;animation:sparkleTwinkle 2s ease-in-out infinite}
+    .pack-sparkle svg{width:100%;height:100%;display:block}
+    .pack-sparkle.sp1{top:6px;right:12px;color:#ec4899}
+    .pack-sparkle.sp2{top:14px;left:14px;width:10px;height:10px;color:#f59e0b;animation-delay:.9s}
     /* Ready: parcel hopping with sliding forward arrows */
     .ready-scene{position:relative;display:flex;align-items:center;justify-content:center;gap:14px}
     .ready-parcel{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#dbeafe,#fff);border:2px solid #93c5fd;color:#1d4ed8;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(37,99,235,.15);animation:parcelHop 1.4s ease-in-out infinite}
@@ -134,29 +138,9 @@
       0%,100%{opacity:.2;transform:scale(.6) rotate(0deg)}
       50%{opacity:1;transform:scale(1.15) rotate(25deg)}
     }
-    @keyframes giftBounce{
-      0%,100%{transform:translateY(0) scaleY(1) scaleX(1)}
-      35%{transform:translateY(-7px) scaleY(1.06) scaleX(.95)}
-      55%{transform:translateY(0) scaleY(.92) scaleX(1.06)}
-    }
-    @keyframes shadowScale{
-      0%,100%{transform:scaleX(1);opacity:.22}
-      35%{transform:scaleX(.72);opacity:.12}
-    }
-    @keyframes popUp1{
-      0%{transform:translate(0,6px) scale(.4);opacity:0}
-      25%{opacity:1}
-      100%{transform:translate(10px,-22px) scale(1.15) rotate(12deg);opacity:0}
-    }
-    @keyframes popUp2{
-      0%{transform:translate(0,6px) scale(.4);opacity:0}
-      25%{opacity:1}
-      100%{transform:translate(-12px,-20px) scale(1.1) rotate(-14deg);opacity:0}
-    }
-    @keyframes popUp3{
-      0%{transform:translate(0,4px) scale(.4);opacity:0}
-      25%{opacity:1}
-      100%{transform:translate(2px,-26px) scale(1.2);opacity:0}
+    @keyframes stickerFloat{
+      0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}
+      50%{transform:translateY(-5px) rotate(1.2deg) scale(1.03)}
     }
     @keyframes parcelHop{
       0%,100%{transform:translateY(0) rotate(0deg)}
@@ -172,14 +156,16 @@
     }
     @media(prefers-reduced-motion:reduce){
       .shipped-road,.shipped-truck-wrap,.shipped-truck-svg,.truck-speed span,.truck-heart-puff,
-      .clock-orb,.clock-orb svg,.hero-sparkle,.gift-shadow,.gift-box,.pop-heart,
+      .clock-orb,.clock-orb svg,.hero-sparkle,.pack-sticker,.pack-sparkle,
       .ready-parcel,.ready-arrows svg,.cancel-orb{animation:none!important}
       .shipped-truck-wrap{transform:none;opacity:1}
       .ready-arrows svg{opacity:.8}
     }
-    .shipped-hero-title{position:relative;z-index:1;font-size:clamp(.84rem,4vw,1.08rem);font-weight:800;color:#1e293b;line-height:1.45;margin-bottom:12px;white-space:nowrap}
+    .shipped-hero-title{position:relative;z-index:1;font-size:clamp(.84rem,4vw,1.08rem);font-weight:800;color:#1e293b;line-height:1.45;margin-bottom:10px;white-space:nowrap}
     .shipped-hero-title .inline-heart{display:inline-block;width:15px;height:15px;color:#ec4899;vertical-align:-2px;margin-right:4px}
-    .hero-sub{position:relative;z-index:1;font-size:.88rem;color:#475569;line-height:1.65;margin:10px auto 0;max-width:440px}
+    .hero-sub{position:relative;z-index:1;font-size:clamp(.68rem,3.1vw,.88rem);color:#475569;line-height:1.65;margin:6px auto 0;white-space:nowrap}
+    .hero-sub.hero-sub-long{font-size:clamp(.58rem,2.6vw,.84rem)}
+    .hero-sub.hero-sub-xl{font-size:clamp(.54rem,2.45vw,.82rem)}
     .shipped-eta-pill{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid #eadbce;color:var(--primary-dark);font-size:.86rem;font-weight:700;box-shadow:0 2px 8px rgba(145,108,79,.08);max-width:100%}
     .shipped-eta-pill.pill-pending{border-color:#fde68a;color:#92400e}
     .shipped-eta-pill.pill-ready{border-color:#bfdbfe;color:#1e40af}
@@ -190,7 +176,7 @@
     .shipped-review-icon{width:38px;height:38px;border-radius:12px;background:#fce7f3;color:#db2777;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .shipped-review-icon svg{width:19px;height:19px}
     .shipped-divider{position:relative;z-index:1;height:1px;background:linear-gradient(90deg,transparent,#ecd7c7,#f5c7df,transparent);margin:14px 0 12px}
-    .shipped-thanks{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.9rem;font-weight:800;color:var(--primary-dark)}
+    .shipped-thanks{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:clamp(.76rem,3.4vw,.9rem);font-weight:800;color:var(--primary-dark);white-space:nowrap}
     .shipped-thanks svg{width:16px;height:16px;color:#ec4899;flex-shrink:0}
     .section-title{position:relative;font-size:1rem;font-weight:800;color:var(--primary-dark);margin-bottom:14px;padding-bottom:10px;border-bottom:none;display:flex;align-items:center;gap:8px}
     .section-title::after{content:'';position:absolute;bottom:0;right:0;left:0;height:1px;background:linear-gradient(90deg,transparent,#f2cfe1,#e9d6c5)}
@@ -226,6 +212,11 @@
     @keyframes spin{to{transform:rotate(360deg)}}
     .toast-msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:999px;font-size:.9rem;font-weight:600;z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.2)}
     @media(max-width:480px){
+      .track-head{gap:8px}
+      .track-title{font-size:1.08rem}
+      .status-pill{padding:5px 11px;font-size:.76rem;gap:5px}
+      .status-pill svg{width:14px;height:14px}
+      .shipped-hero{padding:20px 10px 16px}
       .info-grid{grid-template-columns:1fr}
       .step:not(:last-child)::after{top:14.5px}
       .step-circle{width:32px;height:32px;font-size:.8rem}
@@ -263,11 +254,9 @@
       <div id="track-content" style="display:none;">
         <div class="track-card">
           <div class="track-head">
-            <div>
-              <h1 class="track-title">طلب رقم <span id="tr-order-id" style="direction:ltr;display:inline-block;">#—</span></h1>
-              <div class="track-meta" id="tr-order-date">—</div>
-            </div>
+            <h1 class="track-title">طلب رقم <span id="tr-order-id" style="direction:ltr;display:inline-block;">#—</span></h1>
             <span id="tr-status-pill" class="status-pill pending">—</span>
+            <div class="track-meta" id="tr-order-date">—</div>
           </div>
           <div id="tr-stepper" class="stepper"></div>
         </div>
@@ -300,7 +289,7 @@
 
   <script src="/js/shared-helpers.js?v=20261213_v1"></script>
   <script src="/js/api.js?v=20261229_v1"></script>
-  <script src="/js/track.js?v=20261230_v4"></script>
+  <script src="/js/track.js?v=20261230_v10"></script>
 </body>
 
 </html>
