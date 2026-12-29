@@ -65,7 +65,9 @@ const orderSchema = new mongoose.Schema({
   },
   transferScreenshot: { type: String, default: null },
   transferNumber: { type: String, default: null },
-  transferNotes: { type: String, default: '' }
+  transferNotes: { type: String, default: '' },
+  trackingToken: { type: String, unique: true, sparse: true, index: true },
+  trackingShortUrl: { type: String, default: '' }
 }, { timestamps: true });
 
 orderSchema.index({ 'customer.phone': 1 });

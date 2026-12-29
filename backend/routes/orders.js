@@ -26,6 +26,12 @@ const {
   renderSingleInvoiceImageViaSnapRender,
   buildSingleInvoicePreviewHtml
 } = require('../services/invoiceExportService');
+const {
+  generateTrackingToken,
+  isValidTrackingToken,
+  ensureOrderTrackingLink,
+  buildPublicTrackingPayload
+} = require('../services/trackingService');
 
 // ── Public ──────────────────────────────────────────────
 
@@ -138,7 +144,8 @@ router.post('/', async (req, res) => {
       paidAmount: Number(paidAmount) || 0,
       paid: (Number(paidAmount) || 0) >= totalPrice,
       paidAt: (Number(paidAmount) || 0) > 0 ? new Date() : undefined,
-      processingStatus: 'pending'
+      processingStatus: 'pending',
+      trackingToken: generateTrackingToken()
     });
 
     await order.save();
@@ -160,6 +167,24 @@ router.post('/', async (req, res) => {
     console.error('Order creation error:', err);
     if (err.name === 'ValidationError') return res.status(400).json({ error: err.message });
     res.status(500).json({ error: 'Failed to create order' });
+  }
+});
+
+// GET /api/orders/track/:token — privacy-safe public order tracking (unguessable 128-bit token)
+router.get('/track/:token', async (req, res) => {
+  try {
+    const token = String(req.params.token || '').trim();
+    if (!isValidTrackingToken(token)) {
+      return res.status(404).json({ error: 'الطلب غير موجود أو الرابط غير صالح' });
+    }
+    const order = await Order.findOne({ trackingToken: { $eq: token } }).lean();
+    if (!order) {
+      return res.status(404).json({ error: 'الطلب غير موجود أو الرابط غير صالح' });
+    }
+    res.json(buildPublicTrackingPayload(order));
+  } catch (err) {
+    console.error('Order tracking error:', err);
+    res.status(500).json({ error: 'Failed to load order tracking' });
   }
 });
 
@@ -511,6 +536,22 @@ router.post('/unship/batch', adminAuth, async (req, res) => {
     res.json({ message: 'Orders unshipped' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to unship orders' });
+  }
+});
+
+// POST /api/orders/:orderId/tracking-link — generate/return secure short tracking link (admin)
+router.post('/:orderId/tracking-link', adminAuth, async (req, res) => {
+  try {
+    const order = await Order.findOne(buildOrderLookupQuery(req.params.orderId));
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    const globalSettings = await Setting.findOne({ key: 'sundura_global_settings' }).lean();
+    const settings = globalSettings ? globalSettings.value : {};
+    const result = await ensureOrderTrackingLink(order, settings);
+    res.json(result);
+  } catch (err) {
+    console.error('Generate tracking link error:', err);
+    res.status(500).json({ error: 'Failed to generate tracking link' });
   }
 });
 

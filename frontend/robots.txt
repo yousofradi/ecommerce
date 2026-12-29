@@ -3,5 +3,6 @@ Allow: /
 Disallow: /admin/
 Disallow: /payment
 Disallow: /order-success
+Disallow: /track
 
 Sitemap: https://sundura.pages.dev/sitemap.xml

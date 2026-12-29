@@ -35,6 +35,7 @@ function buildWebhookPayload(event, data, customerDeliveryStatus) {
     "month_number": new Date().getMonth() + 1,
     "Transfer Screenshot": data.transferScreenshot || "",
     "Transfer Number": data.transferNumber || "",
+    "Tracking Link": data.trackingShortUrl || "",
     "Customer Notified": customerDeliveryStatus.sent ? "نعم" : (customerDeliveryStatus.attempted ? "لا" : "غير مفعل"),
     "Customer Notification Status": customerDeliveryStatus.statusText || (customerDeliveryStatus.attempted ? "تعذر الإرسال" : "غير مفعل"),
     "Customer Phone Contacted": customerDeliveryStatus.phone || "",

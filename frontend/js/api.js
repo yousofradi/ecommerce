@@ -199,6 +199,7 @@ const api = {
   },
   getOrder(id) { return this._request(`/orders/${id}`, { admin: true }); },
   getPublicOrder(id) { return this._request(`/orders/public/${id}`); },
+  getOrderTracking(token) { return this._request(`/orders/track/${encodeURIComponent(token)}`, { useCache: false }); },
   updateOrder(id, d) { return this._request(`/orders/${id}`, { method: 'PUT', body: JSON.stringify(d), admin: true }); },
   deleteOrder(id) { return this._request(`/orders/${id}`, { method: 'DELETE', admin: true }); },
   archiveOrders(orderIds) { return this._request('/orders/archive/batch', { method: 'POST', body: JSON.stringify({ orderIds }), admin: true }); },

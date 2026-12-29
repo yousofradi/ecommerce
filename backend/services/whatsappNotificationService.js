@@ -5,6 +5,7 @@
 const Setting = require('../models/Setting');
 const { generateInvoiceInnerHtml } = require('../utils/invoice');
 const { getImageAsPngBase64 } = require('../utils/imageHelper');
+const { ensureOrderTrackingLink, shortenUrl } = require('./trackingService');
 
 const FALLBACK_MERCHANT_PHONE = '201039317393';
 const RENDER_API_URL = 'https://sundura-invoice-api.onrender.com/api/render';
@@ -82,14 +83,16 @@ async function sendWaMessage(cleanBaseUrl, instance, apikey, targetNumber, messa
   return { ok: res.ok, status: res.status, json, text: rawText };
 }
 
-function buildCustomerMessage(event, data, settings, brandName, remainingText, hasTransferScreenshot) {
+function buildCustomerMessage(event, data, settings, brandName, remainingText, hasTransferScreenshot, trackingLink = '') {
+  const trackingLine = trackingLink ? `\n\nتتبع حالة طلبك:\n${trackingLink}` : '';
+
   if (event === 'order.created') {
     if (hasTransferScreenshot) {
       return `مرحباً ${data.customer.name}
 
 رقم الطلب: ${data.orderId}
 إجمالي المبلغ: ${data.totalPrice} EGP
-جاري مراجعة الطلب وهنبعتلك الفاتورة اول ميتأكد 
+جاري مراجعة الطلب وهنبعتلك الفاتورة اول ميتأكد${trackingLine}
 
 شكراً لثقتك بنا ♡`;
     }
@@ -117,7 +120,7 @@ function buildCustomerMessage(event, data, settings, brandName, remainingText, h
 إجمالي المبلغ: ${data.totalPrice} EGP
 طريقة الدفع: ${data.paymentMethod}${paymentNumber ? `\nرقم الدفع: ${paymentNumber}` : ''}${accountHolder ? `\nب اسم : ${accountHolder}` : ''}
 
-${settings.paymentNotes || ''}
+${settings.paymentNotes || ''}${trackingLine}
 
 شكراً لثقتك بنا ♡`;
   }
@@ -126,7 +129,7 @@ ${settings.paymentNotes || ''}
     return `مرحباً ${data.customer.name}
 
 تم إلغاء طلبك رقم: ${data.orderId}
-إجمالي الطلب: ${data.totalPrice} EGP${Number(data.paidAmount) > 0 ? `\nالمبلغ المدفوع: ${data.paidAmount} EGP` : ''}
+إجمالي الطلب: ${data.totalPrice} EGP${Number(data.paidAmount) > 0 ? `\nالمبلغ المدفوع: ${data.paidAmount} EGP` : ''}${trackingLine}
 
 إذا كان لديك أي استفسار تواصل معنا في أي وقت.`;
   }
@@ -137,7 +140,7 @@ ${settings.paymentNotes || ''}
 اسم العميل : ${data.customer.name} 
 المبلغ الاجمالي : ${data.totalPrice} EGP
 تم الدفع : ${data.paidAmount || 0} EGP
-${remainingText}
+${remainingText}${trackingLine}
 
 شكراً لثقتك بنا ♡`;
 }
@@ -313,30 +316,25 @@ async function sendWhatsAppNotifications(event, data, customerDeliveryStatus, ha
     const displayRemaining = baseRemaining > 0 ? (baseRemaining + codFee) : 0;
     const remainingText = baseRemaining > 0 ? `الدفع عند الاستلام : ${displayRemaining} EGP` : `مدفوع بالكامل`;
 
-    const customerMessage = buildCustomerMessage(event, data, settings, brandName, remainingText, hasTransferScreenshot);
+    // Ensure order has a secure short tracking link (generated once and cached on Order)
+    let trackingLink = '';
+    try {
+      const trackingInfo = await ensureOrderTrackingLink(data, settings);
+      trackingLink = trackingInfo.trackingShortUrl || trackingInfo.trackingUrl || '';
+      if (data && typeof data === 'object') {
+        if (trackingInfo.trackingToken) data.trackingToken = trackingInfo.trackingToken;
+        if (trackingLink) data.trackingShortUrl = trackingLink;
+      }
+    } catch (trackErr) {
+      console.warn('[WhatsApp] Tracking link generation failed:', trackErr.message);
+    }
+
+    const customerMessage = buildCustomerMessage(event, data, settings, brandName, remainingText, hasTransferScreenshot, trackingLink);
 
     // Generate & shorten WhatsApp Link for the customer
     const cleanCustomerPhone = formatWaNumber(data.customer?.phone);
     const whatsappLink = `https://api.whatsapp.com/send?phone=${cleanCustomerPhone}&text=${encodeURIComponent(customerMessage)}`;
-
-    let shortLink = whatsappLink;
-    try {
-      const shortenerUrl = process.env.URL_SHORTENER_URL || 'https://url.sundura.workers.dev/api/shorten';
-      const shortenRes = await fetch(shortenerUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: whatsappLink }),
-        signal: AbortSignal.timeout(8000)
-      });
-      if (shortenRes.ok) {
-        const shortenData = await shortenRes.json();
-        if (shortenData && shortenData.shortUrl) {
-          shortLink = shortenData.shortUrl;
-        }
-      }
-    } catch (error) {
-      console.warn('[WhatsApp] Link shortening failed:', error.message);
-    }
+    const shortLink = await shortenUrl(whatsappLink);
 
     // ── Phase 1: Send to Customer if configured ──
     const customerConfigs = configs.filter(conf => {

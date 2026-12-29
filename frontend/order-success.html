@@ -53,6 +53,25 @@
     <main id="main-content" class="page-content">
       <div class="container">
         <div class="success-container fade-in">
+          <div id="order-tracking-card"
+            style="display:none; text-align:right; width:100%; max-width:500px; margin:0 auto 16px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.06);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+              <h3 style="margin:0; color:#1e293b; font-size:1.05rem; font-weight:700;">تتبع حالة الطلب</h3>
+              <span id="track-status-badge" style="background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:700;">في انتظار تأكيد الدفع</span>
+            </div>
+            <div id="order-tracking-steps" style="display:flex; justify-content:space-between; gap:6px; position:relative; margin-bottom:14px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a id="open-tracking-btn" href="#" class="btn"
+                style="flex:1; min-width:140px; background:var(--primary, #916c4f); color:#fff; border:none; border-radius:8px; padding:10px 12px; font-size:0.9rem; font-weight:700; display:inline-flex; justify-content:center; align-items:center; gap:6px; text-decoration:none;">
+                متابعة حالة الطلب
+              </a>
+              <button type="button" id="copy-tracking-btn" class="btn btn-secondary"
+                style="flex:1; min-width:130px; background:#f8fafc; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:0.9rem; font-weight:600; cursor:pointer;">
+                نسخ رابط التتبع
+              </button>
+            </div>
+          </div>
+
           <div id="order-details-container"
             style="display:none; text-align: right; width: 100%; max-width: 500px; margin: 0 auto 32px; background: #f8fafc; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
             <h3
@@ -112,7 +131,7 @@
     </main>
   </div>
   <script src="js/shared-helpers.js?v=20261213_v1"></script>
-  <script src="js/api.js"></script>
+  <script src="js/api.js?v=20261228_v1"></script>
   <script src="js/cart.js"></script>
   <script>
     async function copyNumber() {
@@ -199,6 +218,83 @@
         const settings = await api.getSetting('sundura_global_settings');
         let waNumber = (settings.socialWa || '').replace(/[^0-9]/g, '');
         if (waNumber.startsWith('01')) waNumber = '2' + waNumber;
+
+        // Render inline order tracking status & link
+        const trackCard = document.getElementById('order-tracking-card');
+        const trackStepsEl = document.getElementById('order-tracking-steps');
+        const trackBadge = document.getElementById('track-status-badge');
+        const openTrackBtn = document.getElementById('open-tracking-btn');
+        const copyTrackBtn = document.getElementById('copy-tracking-btn');
+
+        const trackingToken = order.trackingToken || '';
+        const trackingUrl = order.trackingShortUrl
+          || (trackingToken ? `${window.location.origin}/track/${encodeURIComponent(trackingToken)}` : '');
+
+        if (trackCard && trackStepsEl && trackingUrl) {
+          const isPaid = Boolean(order.paid || Number(order.paidAmount) > 0);
+          const isReady = order.status === 'ready' || order.status === 'shipped';
+          const isShipped = order.status === 'shipped';
+          const isCancelled = order.status === 'cancelled';
+
+          if (trackBadge) {
+            if (isCancelled) {
+              trackBadge.textContent = 'تم إلغاء الطلب';
+              trackBadge.style.background = '#fee2e2';
+              trackBadge.style.color = '#991b1b';
+            } else if (isShipped) {
+              trackBadge.textContent = 'تم الشحن';
+              trackBadge.style.background = '#ecfdf5';
+              trackBadge.style.color = '#065f46';
+            } else if (isReady) {
+              trackBadge.textContent = 'تم التجهيز للشحن';
+              trackBadge.style.background = '#dbeafe';
+              trackBadge.style.color = '#1e40af';
+            } else if (isPaid) {
+              trackBadge.textContent = 'تم تأكيد الدفع';
+              trackBadge.style.background = '#dcfce7';
+              trackBadge.style.color = '#166534';
+            } else {
+              trackBadge.textContent = 'في انتظار تأكيد الدفع';
+              trackBadge.style.background = '#fef3c7';
+              trackBadge.style.color = '#92400e';
+            }
+          }
+
+          const steps = isCancelled
+            ? [
+                { label: 'تم الاستلام', done: true, cancelled: false },
+                { label: 'تم الإلغاء', done: true, cancelled: true }
+              ]
+            : [
+                { label: 'تم الاستلام', done: true },
+                { label: 'تأكيد الدفع', done: isPaid },
+                { label: 'التجهيز', done: isReady },
+                { label: 'تم الشحن', done: isShipped }
+              ];
+
+          trackStepsEl.innerHTML = steps.map((s, idx) => {
+            const bg = s.cancelled ? '#dc2626' : (s.done ? 'var(--primary, #916c4f)' : '#fff');
+            const color = (s.done || s.cancelled) ? '#fff' : '#94a3b8';
+            const border = s.cancelled ? '#dc2626' : (s.done ? 'var(--primary, #916c4f)' : '#cbd5e1');
+            return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;">
+              <div style="width:30px; height:30px; border-radius:50%; background:${bg}; color:${color}; border:2px solid ${border}; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">${s.cancelled ? '✕' : (s.done ? '✓' : idx + 1)}</div>
+              <div style="font-size:0.74rem; font-weight:700; color:${(s.done || s.cancelled) ? '#1e293b' : '#64748b'};">${s.label}</div>
+            </div>`;
+          }).join('');
+
+          if (openTrackBtn) {
+            openTrackBtn.href = trackingToken ? `/track/${encodeURIComponent(trackingToken)}` : trackingUrl;
+          }
+          if (copyTrackBtn) {
+            copyTrackBtn.onclick = () => {
+              navigator.clipboard.writeText(trackingUrl).then(() => {
+                copyTrackBtn.textContent = 'تم النسخ ✓';
+                setTimeout(() => { copyTrackBtn.textContent = 'نسخ رابط التتبع'; }, 2000);
+              }).catch(() => {});
+            };
+          }
+          trackCard.style.display = 'block';
+        }
         
         const autoWa = urlParams.get('autoWa');
         const customWaMessage = sessionStorage.getItem('waMessage_' + orderId);
@@ -211,7 +307,7 @@
           window.location.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(finalWaMessage)}`;
         } else {
           const brandName = settings.storeNameAr || settings.invoicePrefix || 'المتجر';
-          finalWaMessage = `مرحباً، قمت بطلب من متجر ${brandName}.\nرقم الطلب الخاص بي هو: ${order.orderId}`;
+          finalWaMessage = `مرحباً، قمت بطلب من متجر ${brandName}.\nرقم الطلب الخاص بي هو: ${order.orderId}${trackingUrl ? `\nرابط تتبع الطلب: ${trackingUrl}` : ''}`;
         }
         
         whatsappBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(finalWaMessage)}`;

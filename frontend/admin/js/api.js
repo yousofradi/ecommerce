@@ -180,6 +180,7 @@ const api = {
     return this._request(`/orders/export?${params.toString()}`, { admin: true, useCache: false });
   },
   getOrder(id) { return this._request(`/orders/${id}`, { admin: true }); },
+  getOrderTrackingLink(id) { return this._request(`/orders/${id}/tracking-link`, { method: 'POST', admin: true }); },
   getOrderPromotion(id) { return this._request(`/orders/${id}/promotion`, { admin: true }); },
   evaluatePromotions(cartItems) { return this._request('/promotions/evaluate', { method: 'POST', body: JSON.stringify({ cartItems }) }); },
   updateOrder(id, d) { return this._request(`/orders/${id}`, { method: 'PUT', body: JSON.stringify(d), admin: true }); },

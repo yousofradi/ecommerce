@@ -48,11 +48,13 @@ test('products.js registers all 11 routes', () => {
   assert.equal(routes.length, 11);
 });
 
-test('orders.js registers all 22 routes', () => {
+test('orders.js registers all 24 routes', () => {
   const router = require('../routes/orders');
   const routes = router.stack.filter(l => l.route).map(l => `${Object.keys(l.route.methods)[0].toUpperCase()} ${l.route.path}`);
-  assert.equal(routes.length, 22);
+  assert.equal(routes.length, 24);
   assert.ok(routes.includes('GET /export'));
+  assert.ok(routes.includes('GET /track/:token'));
+  assert.ok(routes.includes('POST /:orderId/tracking-link'));
 });
 
 test('seed.js exposes only 3 admin-protected POST routes (no /test or /migrate-cloudinary)', () => {
@@ -143,6 +145,66 @@ test('whatsappNotificationService and httpWebhookService format payloads cleanly
   const ownerCancelMsg = buildOwnerMessage('order.cancelled', { orderId: 'Order-2', customer: { name: 'Ali' }, totalPrice: 165, paidAmount: 100 }, '', 'https://short.link', '', false);
   assert.ok(ownerCancelMsg.includes('تم إلغاء الطلب'));
   assert.ok(ownerCancelMsg.includes('المبلغ المدفوع'));
+
+  const custWithTrack = buildCustomerMessage('order.paid', { orderId: 'Order-2', customer: { name: 'Ali' }, totalPrice: 165, paidAmount: 165 }, {}, 'Sundura', 'مدفوع بالكامل', false, 'https://url.sundura.workers.dev/abc');
+  assert.ok(custWithTrack.includes('https://url.sundura.workers.dev/abc'));
+});
+
+test('trackingService generates secure tokens, masks phones, and redacts sensitive fields', () => {
+  const {
+    generateTrackingToken,
+    isValidTrackingToken,
+    maskPhone,
+    buildFullTrackingUrl,
+    buildTrackingTimeline,
+    buildPublicTrackingPayload
+  } = require('../services/trackingService');
+
+  const t1 = generateTrackingToken();
+  const t2 = generateTrackingToken();
+  assert.notEqual(t1, t2);
+  assert.equal(isValidTrackingToken(t1), true);
+  assert.equal(isValidTrackingToken('Order-123'), false);
+  assert.equal(isValidTrackingToken({ $ne: '' }), false);
+  assert.equal(maskPhone('01001234567'), '010*****567');
+  assert.equal(buildFullTrackingUrl(t1, { storeUrl: 'https://sundura.pages.dev/' }), `https://sundura.pages.dev/track/${t1}`);
+
+  const cancelledSteps = buildTrackingTimeline({ status: 'cancelled', createdAt: new Date() });
+  assert.equal(cancelledSteps.length, 2);
+  assert.equal(cancelledSteps[1].cancelled, true);
+
+  const shippedSteps = buildTrackingTimeline({ status: 'shipped', paid: true, paidAmount: 500 });
+  assert.equal(shippedSteps.length, 4);
+  assert.ok(shippedSteps.every(s => s.done === true));
+  assert.equal(shippedSteps[3].active, true);
+
+  const payload = buildPublicTrackingPayload({
+    _id: 'secret-id',
+    orderId: 'Order-99',
+    status: 'ready',
+    paid: false,
+    paidAmount: 200,
+    totalPrice: 500,
+    shippingFee: 65,
+    discount: 0,
+    trackingToken: t1,
+    transferScreenshot: 'https://private/receipt.png',
+    transferNumber: '01234567890',
+    bostaDeliveryId: 'legacy-secret',
+    customer: { name: 'Sara', phone: '01001234567', secondPhone: '01111111111', government: 'القاهرة', address: '12 St', notes: 'internal' },
+    items: [{ name: 'Cup', quantity: 1, finalPrice: 435, selectedOptions: [{ groupName: 'اللون', label: 'أبيض' }] }]
+  });
+  assert.equal(payload.orderId, 'Order-99');
+  assert.equal(payload.customer.phoneMasked, '010*****567');
+  assert.equal(payload.remainingAmount, 300);
+  assert.equal(payload._id, undefined);
+  assert.equal(payload.trackingToken, undefined);
+  assert.equal(payload.transferScreenshot, undefined);
+  assert.equal(payload.transferNumber, undefined);
+  assert.equal(payload.bostaDeliveryId, undefined);
+  assert.equal(payload.customer.phone, undefined);
+  assert.equal(payload.customer.secondPhone, undefined);
+  assert.equal(payload.customer.notes, undefined);
 });
 
 test('frontend/js/shared-helpers.js exports formatPrice, optimizeImageUrl, and SUNDURA_CONFIG', () => {

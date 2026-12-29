@@ -1618,6 +1618,38 @@ window.toggleDetailsMenu = function (e) {
   }
 };
 
+window.copyTrackingLink = async function (btn) {
+  if (!currentOrder || !currentOrder.orderId) return;
+  const originalHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>جاري إنشاء الرابط...</span>';
+  }
+
+  try {
+    const res = await api.getOrderTrackingLink(currentOrder.orderId);
+    const link = (res && (res.trackingShortUrl || res.trackingUrl)) || '';
+    if (!link) throw new Error('تعذر إنشاء رابط التتبع');
+
+    currentOrder.trackingToken = res.trackingToken || currentOrder.trackingToken;
+    currentOrder.trackingShortUrl = res.trackingShortUrl || currentOrder.trackingShortUrl;
+
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('تم نسخ رابط التتبع بنجاح ✓');
+    } catch {
+      window.prompt('انسخ رابط التتبع:', link);
+    }
+  } catch (err) {
+    showToast(err.message || 'فشل إنشاء رابط التتبع', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+};
+
 window.archiveCurrentOrder = async function (btn) {
   const confirmed = await window.showConfirmModal('تأكيد الأرشفة', 'هل أنت متأكد من أرشفة هذا الطلب؟');
   if (!confirmed) return;
