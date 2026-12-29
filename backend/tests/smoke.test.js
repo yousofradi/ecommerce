@@ -173,9 +173,30 @@ test('trackingService generates secure tokens, masks phones, and redacts sensiti
   assert.equal(cancelledSteps.length, 2);
   assert.equal(cancelledSteps[1].cancelled, true);
 
+  const unpaidSteps = buildTrackingTimeline({ status: 'pending', paid: false, paidAmount: 0 });
+  assert.equal(unpaidSteps[0].done, true);
+  assert.equal(unpaidSteps[1].active, true);
+  assert.equal(unpaidSteps[1].done, false);
+  assert.equal(unpaidSteps[1].label, 'تأكيد الدفع');
+
+  const paidSteps = buildTrackingTimeline({ status: 'pending', paid: true, paidAmount: 500 });
+  assert.equal(paidSteps[1].done, true);
+  assert.equal(paidSteps[1].label, 'تم تأكيد الدفع');
+  assert.equal(paidSteps[2].active, true);
+  assert.equal(paidSteps[2].done, false);
+  assert.equal(paidSteps[2].label, 'جاري التجهيز');
+
+  const readySteps = buildTrackingTimeline({ status: 'ready', paid: true, paidAmount: 500 });
+  assert.equal(readySteps[2].done, true);
+  assert.equal(readySteps[2].label, 'تم التجهيز');
+  assert.equal(readySteps[3].active, true);
+  assert.equal(readySteps[3].done, false);
+  assert.equal(readySteps[3].label, 'جاري الشحن');
+
   const shippedSteps = buildTrackingTimeline({ status: 'shipped', paid: true, paidAmount: 500 });
   assert.equal(shippedSteps.length, 4);
   assert.ok(shippedSteps.every(s => s.done === true));
+  assert.equal(shippedSteps[3].label, 'تم الشحن');
   assert.equal(shippedSteps[3].active, true);
 
   const payload = buildPublicTrackingPayload({

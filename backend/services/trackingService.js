@@ -135,16 +135,16 @@ function buildTrackingTimeline(order) {
   const isReady = status === 'ready' || status === 'shipped';
   const isShipped = status === 'shipped';
 
-  let activeKey = 'created';
+  let activeKey = 'paid';
   if (isShipped) activeKey = 'shipped';
-  else if (isReady) activeKey = 'ready';
-  else if (isPaid) activeKey = 'paid';
+  else if (isReady) activeKey = 'shipped';
+  else if (isPaid) activeKey = 'ready';
 
   return [
-    { key: 'created', label: 'تم استلام الطلب', done: true, active: activeKey === 'created', date: createdAt },
-    { key: 'paid', label: 'تأكيد الدفع', done: isPaid, active: activeKey === 'paid', date: paidAt },
-    { key: 'ready', label: 'جاري التجهيز', done: isReady, active: activeKey === 'ready', date: isReady ? updatedAt : null },
-    { key: 'shipped', label: 'تم الشحن', done: isShipped, active: activeKey === 'shipped', date: isShipped ? updatedAt : null }
+    { key: 'created', label: 'تم استلام الطلب', done: true, active: false, date: createdAt },
+    { key: 'paid', label: isPaid ? 'تم تأكيد الدفع' : 'تأكيد الدفع', done: isPaid, active: activeKey === 'paid', date: paidAt },
+    { key: 'ready', label: isReady ? 'تم التجهيز' : (isPaid ? 'جاري التجهيز' : 'التجهيز'), done: isReady, active: activeKey === 'ready', date: isReady ? updatedAt : null },
+    { key: 'shipped', label: isShipped ? 'تم الشحن' : (isReady ? 'جاري الشحن' : 'الشحن'), done: isShipped, active: activeKey === 'shipped', date: isShipped ? updatedAt : null }
   ];
 }
 

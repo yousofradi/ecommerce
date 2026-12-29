@@ -204,7 +204,7 @@
               <div style="font-size: 0.85rem; color: #64748b; white-space: nowrap; font-weight: 500;">
                 ${isFree ? '<span style="color:var(--primary); font-weight:600;">مجانًا</span>' : `${item.quantity} x ${formatPrice(item.finalPrice / item.quantity)}`}
               </div>
-              <div style="font-size: 0.8rem; color: #64748b;">${item.selectedOptions.map(o => `${o.groupName}: ${o.label}`).join(', ')}</div>
+              <div style="font-size: 0.8rem; color: #64748b;">${(item.selectedOptions || []).map(o => o.label).filter(Boolean).join(' • ')}</div>
             </div>
             <span style="font-weight: 700; color: #1e293b;">${isFree ? '0 ج.م' : formatPrice(item.finalPrice)}</span>
           </div>`;
@@ -246,11 +246,11 @@
               trackBadge.style.background = '#ecfdf5';
               trackBadge.style.color = '#065f46';
             } else if (isReady) {
-              trackBadge.textContent = 'تم التجهيز للشحن';
+              trackBadge.textContent = 'جاري الشحن';
               trackBadge.style.background = '#dbeafe';
               trackBadge.style.color = '#1e40af';
             } else if (isPaid) {
-              trackBadge.textContent = 'تم تأكيد الدفع';
+              trackBadge.textContent = 'جاري التجهيز';
               trackBadge.style.background = '#dcfce7';
               trackBadge.style.color = '#166534';
             } else {
@@ -262,23 +262,24 @@
 
           const steps = isCancelled
             ? [
-                { label: 'تم الاستلام', done: true, cancelled: false },
-                { label: 'تم الإلغاء', done: true, cancelled: true }
+                { label: 'تم الاستلام', done: true, active: false, cancelled: false },
+                { label: 'تم الإلغاء', done: true, active: true, cancelled: true }
               ]
             : [
-                { label: 'تم الاستلام', done: true },
-                { label: 'تأكيد الدفع', done: isPaid },
-                { label: 'التجهيز', done: isReady },
-                { label: 'تم الشحن', done: isShipped }
+                { label: 'تم الاستلام', done: true, active: false },
+                { label: isPaid ? 'تم تأكيد الدفع' : 'تأكيد الدفع', done: isPaid, active: !isPaid && !isReady && !isShipped },
+                { label: isReady ? 'تم التجهيز' : (isPaid ? 'جاري التجهيز' : 'التجهيز'), done: isReady, active: isPaid && !isReady && !isShipped },
+                { label: isShipped ? 'تم الشحن' : (isReady ? 'جاري الشحن' : 'الشحن'), done: isShipped, active: isReady }
               ];
 
           trackStepsEl.innerHTML = steps.map((s, idx) => {
-            const bg = s.cancelled ? '#dc2626' : (s.done ? 'var(--primary, #916c4f)' : '#fff');
-            const color = (s.done || s.cancelled) ? '#fff' : '#94a3b8';
-            const border = s.cancelled ? '#dc2626' : (s.done ? 'var(--primary, #916c4f)' : '#cbd5e1');
+            const bg = s.cancelled ? '#dc2626' : (s.done ? 'var(--primary, #916c4f)' : (s.active ? '#f5ede0' : '#fff'));
+            const color = (s.done || s.cancelled) ? '#fff' : (s.active ? '#76553c' : '#94a3b8');
+            const border = s.cancelled ? '#dc2626' : ((s.done || s.active) ? 'var(--primary, #916c4f)' : '#cbd5e1');
+            const shadow = s.active ? 'box-shadow:0 0 0 3px rgba(145,108,79,0.22);' : '';
             return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;">
-              <div style="width:30px; height:30px; border-radius:50%; background:${bg}; color:${color}; border:2px solid ${border}; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">${s.cancelled ? '✕' : (s.done ? '✓' : idx + 1)}</div>
-              <div style="font-size:0.74rem; font-weight:700; color:${(s.done || s.cancelled) ? '#1e293b' : '#64748b'};">${s.label}</div>
+              <div style="width:30px; height:30px; border-radius:50%; background:${bg}; color:${color}; border:2px solid ${border}; ${shadow} display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700;">${s.cancelled ? '✕' : (s.done ? '✓' : idx + 1)}</div>
+              <div style="font-size:0.74rem; font-weight:700; color:${(s.done || s.active || s.cancelled) ? '#1e293b' : '#64748b'};">${s.label}</div>
             </div>`;
           }).join('');
 

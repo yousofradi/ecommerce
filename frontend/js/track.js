@@ -45,8 +45,8 @@
   function getStatusMeta(order) {
     if (order.status === 'cancelled') return { text: 'تم إلغاء الطلب', cls: 'cancelled' };
     if (order.status === 'shipped') return { text: 'تم الشحن', cls: 'shipped' };
-    if (order.status === 'ready') return { text: 'تم التجهيز للشحن', cls: 'ready' };
-    if (order.paid || Number(order.paidAmount) > 0) return { text: 'تم تأكيد الدفع', cls: 'paid' };
+    if (order.status === 'ready') return { text: 'جاري الشحن', cls: 'ready' };
+    if (order.paid || Number(order.paidAmount) > 0) return { text: 'جاري التجهيز', cls: 'paid' };
     return { text: 'في انتظار تأكيد الدفع', cls: 'pending' };
   }
 
@@ -89,7 +89,7 @@
       const isFree = item.isFreeGift || Number(item.finalPrice) === 0;
       const qty = Number(item.quantity) || 1;
       const opts = (item.selectedOptions || [])
-        .map(o => `${o.groupName ? `${o.groupName}: ` : ''}${o.label}`)
+        .map(o => o.label)
         .filter(Boolean)
         .join(' • ');
       const thumb = item.imageUrl
@@ -191,7 +191,8 @@
         let waNumber = String(settings.socialWa).replace(/\D/g, '');
         if (waNumber.startsWith('01')) waNumber = '2' + waNumber;
         if (waNumber) {
-          const msg = `مرحباً، أستفسر عن طلبي رقم: ${order.orderId}\nرابط التتبع: ${window.location.href}`;
+          const displayId = String(order.orderId || '').replace(/^Order-/i, '');
+          const msg = `مرحباً، أستفسر عن طلبي رقم: ${displayId}`;
           waBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
           waBtn.style.display = 'inline-flex';
         }
